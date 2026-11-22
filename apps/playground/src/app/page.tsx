@@ -44,22 +44,22 @@ export default function PlaygroundPage() {
   const [position, setPosition] = useState<ToastPosition>("top-right");
   const [theme, setTheme] = useState<ToastTheme>("dark");
   const [glass, setGlass] = useState<ToastGlassPreset>("frosted");
-  const [radius, setRadius] = useState<ToastRadiusPreset>("lg");
+  const [radius, setRadius] = useState<ToastRadiusPreset>("md");
   const [size, setSize] = useState<ToastSize>("default");
-  const [animation, setAnimation] = useState<ToastAnimationPreset>("spring");
+  const [animation, setAnimation] = useState<ToastAnimationPreset>("bounce");
   const [iconAnimation, setIconAnimation] = useState<ToastIconAnimationMode>("default");
   const [progressPosition, setProgressPosition] = useState<ToastProgressPosition>("bottom");
   const [closeButtonPosition, setCloseButtonPosition] =
-    useState<ToastCloseButtonPosition>("top-right");
-  const [showCloseOnHover, setShowCloseOnHover] = useState<boolean>(false);
+    useState<ToastCloseButtonPosition>("floating");
+  const [showCloseOnHover, setShowCloseOnHover] = useState<boolean>(true);
   const [ambientGlow, setAmbientGlow] = useState<boolean>(true);
-  const [sound, setSound] = useState<boolean>(false);
-  const [haptic, setHaptic] = useState<boolean>(false);
+  const [sound, setSound] = useState<boolean>(true);
+  const [haptic, setHaptic] = useState<boolean>(true);
   const [duration, setDuration] = useState<number>(4000);
   const [visibleToasts, setVisibleToasts] = useState<number>(4);
-  const [expand, setExpand] = useState<boolean>(true);
+  const [expand, setExpand] = useState<boolean>(false);
   const [richColors, setRichColors] = useState<boolean>(false);
-  const [showProgress, setShowProgress] = useState<boolean>(true);
+  const [showProgress, setShowProgress] = useState<boolean>(false);
   const [preventDuplicates, setPreventDuplicates] = useState<boolean>(false);
   const activeLoadingId = useRef<string | null>(null);
 

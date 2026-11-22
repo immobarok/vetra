@@ -12,6 +12,33 @@ describe("Toaster advanced customization options", () => {
     vi.restoreAllMocks();
   });
 
+  it("uses the signature defaults out of the box", () => {
+    render(<Toaster exitDuration={0} />);
+
+    act(() => {
+      toast.success("Default preset check");
+    });
+
+    const region = document.querySelector("[data-vt-toaster]");
+    expect(region).toHaveAttribute("data-vt-position", "top-right");
+    expect(region).toHaveAttribute("data-vt-theme", "dark");
+    expect(region).toHaveAttribute("data-vt-expanded", "false");
+
+    const card = screen.getByRole("status");
+    expect(card).toHaveAttribute("data-vt-glass", "frosted");
+    expect(card).toHaveAttribute("data-vt-radius", "md");
+    expect(card).toHaveAttribute("data-vt-size", "default");
+    expect(card).toHaveAttribute("data-vt-glow", "true");
+    expect(card).toHaveAttribute("data-vt-animation", "bounce");
+
+    expect(document.querySelector("[data-vt-progress]")).not.toBeInTheDocument();
+    expect(document.querySelector("[data-vt-close]")).toHaveAttribute(
+      "data-vt-close-position",
+      "floating",
+    );
+    expect(document.querySelector(".vt-close-hover-only")).toBeInTheDocument();
+  });
+
   it("applies glass, radius, size, glow, animation, iconAnimation, progress, and themeTokens", () => {
     render(
       <Toaster
@@ -21,6 +48,7 @@ describe("Toaster advanced customization options", () => {
         ambientGlow={false}
         animation="zoom"
         iconAnimation="subtle"
+        showProgress
         progressPosition="top"
         progressHeight={5}
         themeTokens={{
@@ -59,6 +87,7 @@ describe("Toaster advanced customization options", () => {
   it("supports granular classNames slots, global icons map, and closeButton positioning", () => {
     render(
       <Toaster
+        showProgress
         closeButtonPosition="floating"
         showCloseOnHover
         icons={{
