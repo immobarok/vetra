@@ -318,6 +318,83 @@
   background-color: color-mix(in srgb, var(--vt-accent) 13%, var(--vt-bg));
 }
 
+/* ==========================================================================
+   Glass Intensity, Radius, Density & Glow Presets
+   ========================================================================== */
+
+.vt-toast[data-vt-glass="subtle"] {
+  --vt-blur: 14px;
+  --vt-saturate: 150%;
+  background-color: color-mix(in srgb, var(--vt-bg) 72%, transparent);
+}
+
+.vt-toast[data-vt-glass="crystal"] {
+  --vt-blur: 30px;
+  --vt-saturate: 215%;
+  border-color: color-mix(in srgb, var(--vt-specular) 42%, var(--vt-border));
+  box-shadow:
+    var(--vt-shadow),
+    0 0 0 1px color-mix(in srgb, var(--vt-specular) 18%, transparent) inset;
+}
+
+.vt-toast[data-vt-glass="solid"] {
+  background-color: var(--vt-bg-solid);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.vt-toast[data-vt-radius="sm"] {
+  border-radius: 10px;
+}
+.vt-toast[data-vt-radius="md"] {
+  border-radius: 14px;
+}
+.vt-toast[data-vt-radius="lg"] {
+  border-radius: var(--vt-radius);
+}
+.vt-toast[data-vt-radius="pill"] {
+  border-radius: 28px;
+}
+
+.vt-toast[data-vt-size="compact"] {
+  padding: 10px 12px;
+}
+
+.vt-toast[data-vt-size="compact"] .vt-title {
+  font-size: 0.835rem;
+}
+
+.vt-toast[data-vt-size="compact"] .vt-description {
+  font-size: 0.765rem;
+}
+
+.vt-toast[data-vt-size="compact"] .vt-icon-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+
+.vt-toast[data-vt-size="comfortable"] {
+  padding: 18px 19px;
+}
+
+.vt-toast[data-vt-size="comfortable"] .vt-title {
+  font-size: 0.96rem;
+}
+
+.vt-toast[data-vt-size="comfortable"] .vt-description {
+  font-size: 0.86rem;
+}
+
+.vt-toast[data-vt-glow="false"]::before {
+  opacity: 0;
+}
+
+.vt-toast.vt-toast-floating-close {
+  overflow: visible;
+}
+
 /* Directional Entrance & Exit Keyframes */
 .vt-toast[data-vt-position="top-left"] {
   --vt-enter-x: -24px;
@@ -344,9 +421,48 @@
   --vt-enter-y: 8px;
 }
 
+/* Animation Presets */
+.vt-toast[data-vt-animation="slide"] {
+  animation: vt-enter-slide 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.vt-toast[data-vt-animation="fade"] {
+  animation: vt-enter-fade 220ms ease-out both;
+}
+
+.vt-toast[data-vt-animation="zoom"] {
+  animation: vt-enter-zoom 300ms var(--vt-ease-spring) both;
+}
+
+.vt-toast[data-vt-animation="bounce"] {
+  animation: vt-enter-bounce 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.vt-toast[data-vt-animation="none"] {
+  animation: none;
+  transition: none;
+}
+
 .vt-toast[data-vt-status="exiting"] {
   pointer-events: none;
   animation: vt-exit var(--vt-exit-duration) var(--vt-ease-exit) forwards;
+}
+
+.vt-toast[data-vt-animation="slide"][data-vt-status="exiting"] {
+  animation: vt-exit-slide var(--vt-exit-duration) var(--vt-ease-exit) forwards;
+}
+
+.vt-toast[data-vt-animation="fade"][data-vt-status="exiting"] {
+  animation: vt-exit-fade 180ms ease-in forwards;
+}
+
+.vt-toast[data-vt-animation="zoom"][data-vt-status="exiting"] {
+  animation: vt-exit-zoom var(--vt-exit-duration) var(--vt-ease-exit) forwards;
+}
+
+.vt-toast[data-vt-animation="none"][data-vt-status="exiting"] {
+  animation: none;
+  opacity: 0;
 }
 
 @keyframes vt-enter {
@@ -368,6 +484,83 @@
   100% {
     opacity: 0;
     transform: translate3d(var(--vt-enter-x, 18px), var(--vt-enter-y, 0px), 0) scale(0.94);
+  }
+}
+
+@keyframes vt-enter-slide {
+  0% {
+    opacity: 0;
+    transform: translate3d(calc(var(--vt-enter-x, 24px) * 1.6), calc(var(--vt-enter-y, 0px) * 1.4), 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vt-exit-slide {
+  0% {
+    opacity: var(--vt-swipe-opacity, 1);
+    transform: translate3d(var(--vt-swipe-x, 0px), var(--vt-swipe-y, 0px), 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--vt-enter-x, 24px) * 1.8), calc(var(--vt-enter-y, 0px) * 1.4), 0);
+  }
+}
+
+@keyframes vt-enter-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vt-exit-fade {
+  from {
+    opacity: var(--vt-swipe-opacity, 1);
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-enter-zoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes vt-exit-zoom {
+  0% {
+    opacity: var(--vt-swipe-opacity, 1);
+    transform: translate3d(var(--vt-swipe-x, 0px), var(--vt-swipe-y, 0px), 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes vt-enter-bounce {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--vt-enter-x, 20px), var(--vt-enter-y, 0px), 0) scale(0.88);
+  }
+  60% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.035);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -942,7 +1135,37 @@
   transition:
     background-color 150ms ease,
     color 150ms ease,
+    opacity 160ms ease,
     transform 120ms ease;
+}
+
+.vt-close.vt-close-left {
+  margin: -2px 0 0 -3px;
+}
+
+.vt-close.vt-close-floating {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  z-index: 4;
+  margin: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--vt-bg-solid);
+  border: 1px solid var(--vt-border);
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.28);
+}
+
+.vt-close.vt-close-hover-only {
+  opacity: 0;
+  transform: scale(0.88);
+}
+
+.vt-toast:hover .vt-close.vt-close-hover-only,
+.vt-toast:focus-within .vt-close.vt-close-hover-only {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .vt-close:hover {
@@ -965,6 +1188,58 @@
   display: block;
 }
 
+/* Icon Animation Modes (subtle / none) */
+.vt-icon-badge[data-vt-icon-animation="subtle"] {
+  animation: vt-enter-fade 220ms ease-out both;
+}
+
+.vt-icon-badge[data-vt-icon-animation="subtle"] .vt-icon-pulse,
+.vt-icon-badge[data-vt-icon-animation="subtle"] .vt-spark,
+.vt-icon-badge[data-vt-icon-animation="subtle"] .vt-info-glint {
+  animation: none;
+  opacity: 0;
+}
+
+.vt-icon-badge[data-vt-icon-animation="subtle"] .vt-svg-error,
+.vt-icon-badge[data-vt-icon-animation="subtle"] .vt-svg-warning {
+  animation: none;
+}
+
+.vt-icon-badge[data-vt-icon-animation="none"],
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-svg-error,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-svg-warning,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-success-check,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-success-ring,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-error-frame,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-error-line-1,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-error-line-2,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-warning-frame,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-warning-stem,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-warning-dot,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-info-ring,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-info-dot,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-info-stem,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-loader-inner,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-loader-core {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-success-fill,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-error-fill,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-warning-fill,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-info-fill {
+  animation: none;
+  opacity: 0.15;
+}
+
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-icon-pulse,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-spark,
+.vt-icon-badge[data-vt-icon-animation="none"] .vt-info-glint {
+  animation: none;
+  opacity: 0;
+}
+
 /* ==========================================================================
    Synchronized Progress Indicator
    ========================================================================== */
@@ -978,6 +1253,11 @@
   background: var(--vt-progress-track);
   overflow: hidden;
   pointer-events: none;
+}
+
+.vt-progress-track[data-vt-progress-position="top"] {
+  top: 0;
+  bottom: auto;
 }
 
 .vt-progress-bar {
