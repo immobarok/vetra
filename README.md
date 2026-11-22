@@ -1,12 +1,27 @@
+<div align="center">
+
 # Vetra Toast (`vetra-toast`)
 
-Premium **glassmorphism** toast notification library for modern **React** and **Next.js** applications.
+**Premium glassmorphism toast notification library for modern React and Next.js applications.**
 
-- **Frosted Glass UI**: Layered `backdrop-filter` blur, prismatic top specular edge, semantic aura glow, dark / light / system themes, and zero mandatory Tailwind CSS or animation dependencies.
-- **Framework-Agnostic Core**: Predictable external store powered by `useSyncExternalStore` with reference-counted pause timers, FIFO queue management, duplicate prevention, and zero memory leaks.
-- **Accessibility First**: Semantic `role="status"` / `role="alert"`, `aria-live`, keyboard focus pause, `Escape` dismissal, `prefers-reduced-motion`, and `prefers-reduced-transparency` fallbacks.
-- **Next.js App Router Ready**: Ships with `"use client"` on the React entry, SSR-safe hydration mount, and zero top-level browser globals.
-- **TypeScript First**: Strict end-to-end TypeScript definitions, tree-shakeable ESM + CJS outputs, and standalone `vetra-toast/styles.css`.
+[![npm version](https://img.shields.io/npm/v/vetra-toast?color=38bdf8&style=flat-square)](https://www.npmjs.com/package/vetra-toast)
+[![npm downloads](https://img.shields.io/npm/dm/vetra-toast?color=818cf8&style=flat-square)](https://www.npmjs.com/package/vetra-toast)
+[![TypeScript](https://img.shields.io/badge/TypeScript-First-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-34d399?style=flat-square)](https://www.npmjs.com/package/vetra-toast)
+[![License: MIT](https://img.shields.io/badge/license-MIT-a78bfa?style=flat-square)](./LICENSE)
+
+</div>
+
+---
+
+## Highlights
+
+- **Signature Frosted Glass UI** — Layered `backdrop-filter` blur, prismatic specular edge, semantic corner aura, and 4 glass presets (`subtle`, `frosted`, `crystal`, `solid`).
+- **Bespoke Animated SVG Icons** — Custom micro-animated icons for `success`, `error`, `warning`, `info`, and `loading` with zero icon library dependencies.
+- **Zero Runtime Dependencies** — No mandatory Tailwind CSS or animation library. Tree-shakeable ESM + CJS with standalone `vetra-toast/styles.css`.
+- **Framework-Agnostic Core** — External store powered by `useSyncExternalStore` with FIFO queue promotion, reference-counted pause/resume (`hover`, `focus`, `document-hidden`, `swipe`), duplicate prevention, and zero memory leaks.
+- **Next.js App Router Ready** — Ships `"use client"` on the React entry, SSR-safe hydration mount, and zero browser globals during module initialization.
+- **Accessibility First** — Semantic `role="alert"` / `role="status"`, `aria-live`, `Alt+T` focus hotkey, `Escape` dismissal, `prefers-reduced-motion`, and `prefers-reduced-transparency` fallbacks.
 
 ---
 
@@ -31,16 +46,8 @@ import "vetra-toast/styles.css";
 export function App() {
   return (
     <>
-      <Toaster
-        position="top-right"
-        theme="dark"
-        duration={4000}
-        visibleToasts={4}
-      />
-
-      <button onClick={() => toast.success("Profile updated!")}>
-        Save Profile
-      </button>
+      <Toaster position="top-right" theme="dark" />
+      <button onClick={() => toast.success("Profile updated!")}>Save Profile</button>
     </>
   );
 }
@@ -60,8 +67,6 @@ toast.loading("Uploading...");
 ```
 
 ### Promise Notifications
-
-Fire-and-forget rejections are handled internally so unhandled promise rejections never occur. Use `.unwrap()` when you need the original promise outcome:
 
 ```ts
 const pending = toast.promise(uploadFile(), {
@@ -89,19 +94,13 @@ toast.dismiss(id);
 toast.dismissAll();
 ```
 
-### Custom React Content, Icons & Action Buttons
+### Action Buttons & Custom Content
 
 ```tsx
 toast.warning("File moved to trash", {
   description: "You can restore it within 30 days.",
-  action: {
-    label: "Undo",
-    onClick: () => restoreFile(),
-  },
-  cancel: {
-    label: "Dismiss",
-    onClick: () => {},
-  },
+  action: { label: "Undo", onClick: () => restoreFile() },
+  cancel: { label: "Dismiss", onClick: () => {} },
 });
 
 toast.custom(({ dismiss }) => (
@@ -155,29 +154,7 @@ toast.custom(({ dismiss }) => (
 
 ---
 
-## Theme Customization (CSS Variables)
-
-Override any `--vt-*` custom property in your stylesheet:
-
-```css
-:root {
-  --vt-blur: 24px;
-  --vt-saturate: 190%;
-  --vt-radius: 20px;
-  --vt-width: 390px;
-  --vt-success: #34d399;
-  --vt-error: #fb7185;
-  --vt-warning: #fbbf24;
-  --vt-info: #38bdf8;
-  --vt-loading: #a78bfa;
-}
-```
-
----
-
 ## Next.js App Router Integration
-
-Mount `<Toaster />` directly inside `app/layout.tsx` (Server Component) and import `"vetra-toast/styles.css"` in `app/globals.css` or `app/layout.tsx`:
 
 ```tsx
 // app/layout.tsx
@@ -195,28 +172,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   );
 }
 ```
-
----
-
-## React + Vite Integration
-
-Import `vetra-toast/styles.css` in `src/main.tsx` and mount `<Toaster />` in `src/App.tsx`. See [`examples/react-vite`](./examples/react-vite) for a complete runnable starter.
-
----
-
-## Accessibility
-
-- Error and warning toasts announce with `role="alert"` (`aria-live="assertive"`); success, info, and loading announce with `role="status"` (`aria-live="polite"`).
-- Focusing a toast or any button inside it pauses the countdown timer automatically; pressing `Escape` dismisses the focused toast.
-- Automatic `@media (prefers-reduced-transparency: reduce)` solid surface fallback and `@media (prefers-reduced-motion: reduce)` gentle fade transitions.
-
----
-
-## Troubleshooting
-
-- **Styles missing?** Ensure `import "vetra-toast/styles.css";` (or `@import "vetra-toast/styles.css";` in CSS) is loaded once.
-- **No blur visible?** Check that colorful/textured content sits behind the toast and OS "Reduce Transparency" is not enabled.
-- **Multiple toasts not appearing?** Check `<Toaster />` is rendered once and adjust `visibleToasts` if you expect more simultaneous items.
 
 ---
 
@@ -241,6 +196,8 @@ pnpm typecheck   # Type-check all workspaces with TypeScript 7
 pnpm lint        # Run Biome formatting and lint checks
 ```
 
-## License
+## Author & License
+
+Created by **[Mobarok](https://www.mobarok.me)** ([GitHub @immobarok](https://github.com/immobarok)).
 
 [MIT](./LICENSE)
