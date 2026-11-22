@@ -12,17 +12,20 @@
     "accessible",
     "typescript"
   ],
-  "homepage": "https://github.com/vetra-ui/vetra-toast#readme",
+  "homepage": "https://github.com/immobarok/vetra-toast#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/vetra-ui/vetra-toast.git",
+    "url": "git+https://github.com/immobarok/vetra-toast.git",
     "directory": "packages/react"
   },
   "bugs": {
-    "url": "https://github.com/vetra-ui/vetra-toast/issues"
+    "url": "https://github.com/immobarok/vetra-toast/issues"
   },
   "license": "MIT",
-  "author": "Vetra Toast Contributors",
+  "author": {
+    "name": "Mobarok",
+    "url": "https://www.mobarok.me"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"

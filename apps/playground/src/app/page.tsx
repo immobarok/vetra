@@ -675,6 +675,46 @@ export default function PlaygroundPage() {
             </div>
           </section>
         </div>
+
+        <footer
+          className={`mt-14 flex flex-col items-center justify-between gap-3 border-t pt-6 text-xs sm:flex-row ${
+            isLightBackdrop
+              ? "border-slate-900/10 text-slate-600"
+              : "border-white/10 text-slate-400"
+          }`}
+        >
+          <p>
+            © {new Date().getFullYear()}{" "}
+            <a
+              href="https://www.mobarok.me"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-current underline-offset-4 transition hover:text-sky-400 hover:underline"
+            >
+              Mobarok
+            </a>
+            . Built for Vetra Toast (MIT License).
+          </p>
+          <div className="flex items-center gap-4">
+            <a
+              href="https://github.com/immobarok"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium transition hover:text-sky-400"
+            >
+              GitHub @immobarok
+            </a>
+            <span aria-hidden="true">•</span>
+            <a
+              href="https://www.mobarok.me"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium transition hover:text-sky-400"
+            >
+              www.mobarok.me
+            </a>
+          </div>
+        </footer>
       </main>
     </div>
   );

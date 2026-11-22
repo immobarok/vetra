@@ -439,6 +439,40 @@ import { Toaster, toast } from "vetra-toast";`}
             </p>
           </article>
         )}
+
+        <footer
+          style={{
+            marginTop: 56,
+            paddingTop: 20,
+            borderTop: "1px solid var(--docs-border)",
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            gap: 12,
+            fontSize: "0.82rem",
+            color: "var(--docs-muted)",
+          }}
+        >
+          <span>© 2026 Mobarok • MIT License</span>
+          <span style={{ display: "flex", gap: 14 }}>
+            <a
+              href="https://github.com/immobarok"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "var(--docs-accent)", textDecoration: "none" }}
+            >
+              github.com/immobarok
+            </a>
+            <a
+              href="https://www.mobarok.me"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "var(--docs-accent)", textDecoration: "none" }}
+            >
+              www.mobarok.me
+            </a>
+          </span>
+        </footer>
       </main>
     </div>
   );
