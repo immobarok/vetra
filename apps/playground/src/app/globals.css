@@ -1,0 +1,26 @@
+@import "tailwindcss";
+@import "vetra-toast/styles.css";
+
+@layer base {
+  body {
+    font-family:
+      "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+}
+
+.playground-aurora {
+  background:
+    radial-gradient(60% 45% at 15% 15%, rgba(56, 189, 248, 0.22), transparent 65%),
+    radial-gradient(50% 45% at 85% 20%, rgba(167, 139, 250, 0.22), transparent 65%),
+    radial-gradient(55% 50% at 50% 90%, rgba(52, 211, 153, 0.16), transparent 65%),
+    #070b14;
+}
+
+.playground-aurora-light {
+  background:
+    radial-gradient(60% 45% at 15% 15%, rgba(56, 189, 248, 0.22), transparent 65%),
+    radial-gradient(50% 45% at 85% 20%, rgba(167, 139, 250, 0.24), transparent 65%),
+    radial-gradient(55% 50% at 50% 90%, rgba(52, 211, 153, 0.18), transparent 65%),
+    #eef4fb;
+}

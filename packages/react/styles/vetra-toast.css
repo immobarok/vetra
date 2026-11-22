@@ -195,8 +195,7 @@
 .vt-toaster[data-vt-expanded="false"] .vt-toast-slot:not([data-vt-front="true"]) {
   position: absolute;
   inset-inline: 0;
-  transform: translateY(calc(var(--vt-index, 0) * 10px))
-    scale(calc(1 - var(--vt-index, 0) * 0.045));
+  transform: translateY(calc(var(--vt-index, 0) * 10px)) scale(calc(1 - var(--vt-index, 0) * 0.045));
   opacity: calc(1 - var(--vt-index, 0) * 0.22);
 }
 

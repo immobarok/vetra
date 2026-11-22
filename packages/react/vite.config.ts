@@ -3,13 +3,15 @@ import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
+const rootDir = import.meta.dirname;
+
 function copyStylesPlugin(): Plugin {
   return {
     name: "vetra-copy-styles",
     closeBundle() {
-      const distDir = resolve(__dirname, "dist");
+      const distDir = resolve(rootDir, "dist");
       mkdirSync(distDir, { recursive: true });
-      copyFileSync(resolve(__dirname, "styles/vetra-toast.css"), resolve(distDir, "styles.css"));
+      copyFileSync(resolve(rootDir, "styles/vetra-toast.css"), resolve(distDir, "styles.css"));
     },
   };
 }
@@ -23,8 +25,8 @@ export default defineConfig({
     minify: false,
     lib: {
       entry: {
-        index: resolve(__dirname, "src/index.ts"),
-        core: resolve(__dirname, "src/core/index.ts"),
+        index: resolve(rootDir, "src/index.ts"),
+        core: resolve(rootDir, "src/core/index.ts"),
       },
       formats: ["es", "cjs"],
       fileName: (format, entryName) => (format === "es" ? `${entryName}.js` : `${entryName}.cjs`),
