@@ -1,0 +1,29 @@
+{
+  "name": "vetra-toast-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Vetra Toast — Premium glassmorphism toast notification library for React and Next.js",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=20.19.0",
+    "pnpm": ">=12.0.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @vetra/playground test:e2e",
+    "typecheck": "turbo run typecheck",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "clean": "turbo run clean && rm -rf node_modules .turbo",
+    "verify": "pnpm lint && pnpm typecheck && pnpm build && pnpm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@types/node": "^26.6.6",
+    "turbo": "^2.11.13",
+    "typescript": "^7.0.2"
+  }
+}

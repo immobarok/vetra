@@ -1,0 +1,71 @@
+---
+name: vetra-toast-builder
+description: >-
+  Architectural, engineering, UI/UX, testing, and release playbook for building
+  Vetra Toast (vetra-toast) — a modern glassmorphism React and Next.js toast
+  notification library.
+---
+
+# Vetra Toast Engineering Skill
+
+Follow these principles and phase-by-phase standards throughout development of **Vetra Toast** (`vetra-toast`).
+
+## 1. Non-Negotiable Architecture Standards
+
+- **Framework-Agnostic Core (`packages/react/src/core/`)**:
+  - Maintain a pure TypeScript notification engine (`ToastStore`, lifecycle manager, timer/pause controller, queue & visible window manager, duplicate detector, promise orchestrator) with zero React imports and zero top-level browser globals.
+  - Subscribe from React strictly via `useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)` with referentially stable snapshots (`getServerSnapshot` always returns an empty immutable snapshot for SSR/hydration parity).
+- **SSR & Next.js App Router Safety**:
+  - Zero access to `window`, `document`, `matchMedia`, or `ResizeObserver` during module evaluation or initial render.
+  - Guard all browser APIs inside `useEffect` / `useLayoutEffect` (or safe runtime guards) and add `'use client';` directive to React client entry points and UI components so Next.js 16 App Router imports work seamlessly.
+  - Render `<Toaster>` via `createPortal` only after client hydration mount (`isMounted`) to guarantee zero hydration mismatches.
+- **Minimal Dependencies & Tree-Shaking**:
+  - Zero runtime dependencies in `vetra-toast` (only `react` and `react-dom` as `peerDependencies`, supporting `^18.0.0 || ^19.0.0`).
+  - No mandatory Tailwind CSS or animation libraries.
+  - Ship pure ESM (`.js`) + CJS (`.cjs`) + TypeScript declarations (`.d.ts` / `.d.cts`) + independently importable `styles.css` (`vetra-toast/styles.css`).
+  - Mark `"sideEffects": ["*.css"]` for optimal bundler tree-shaking.
+
+## 2. Premium Glassmorphism UI Design System
+
+- **Visual Signature (Original, Distinct Identity)**:
+  - Layered frosted glass card (`backdrop-filter: blur(var(--vt-blur)) saturate(var(--vt-saturate))`), subtle prismatic top specular highlight, crisp 1px translucent hairline border, multi-layered ambient + contact elevation shadows, refined pill/card geometry, and crisp system/geometric typography.
+  - Distinct semantic accent language (emerald for `success`, crimson/rose for `error`, amber for `warning`, sapphire/cyan for `info`, slate/indigo shimmer for `loading`) expressed via subtle tinted glass aura, crisp inline SVG icon badge, and slim bottom progress bar.
+- **Theming & Accessibility**:
+  - Full `dark`, `light`, and `system` (`prefers-color-scheme`) themes driven by `--vt-*` CSS custom properties scoped via `[data-vt-theme="dark" | "light"]`.
+  - `@media (prefers-reduced-transparency: reduce)` solid high-contrast surface fallback.
+  - `@media (prefers-reduced-motion: reduce)` instant opacity transitions without spatial slides/scales.
+  - WCAG AA contrast, semantic ARIA roles (`role="status"` / `aria-live="polite"` for info/success/loading, `role="alert"` / `aria-live="assertive"` for error/warning), keyboard dismiss (`Escape` & close button focus ring), pause-on-hover, pause-on-focus-within, pause-on-document-hidden.
+
+## 3. Complete Feature Checklist
+
+- Variants: `success`, `error`, `warning`, `info`, `loading`, `default`, `custom`
+- Imperative API: `toast()`, `toast.success()`, `toast.error()`, `toast.warning()`, `toast.info()`, `toast.loading()`, `toast.promise()`, `toast.update(id, opts)`, `toast.dismiss(id)`, `toast.dismissAll()`, `toast.custom(render, opts)`
+- Positions (6): `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right` + responsive mobile centering (`max-width: 640px`).
+- Lifecycle: auto-dismiss with accurate remaining-time tracking, live visual progress bar synchronized with pause/resume, pause on hover, pause on keyboard focus, swipe-to-dismiss (pointer/touch drag with velocity & threshold physics), stacking with `visibleToasts` limit & FIFO promotion queue, duplicate prevention (`dedupe` / `dedupeKey` / `id` upsert), action buttons (`action`, `cancel`), custom icons, close button, custom React content, lifecycle callbacks (`onDismiss`, `onAutoClose`).
+
+## 4. Incremental Execution & Verification Workflow
+
+Execute and verify each phase sequentially without skipping checks:
+1. **Environment & Dependencies**: Verify latest stable versions on npm; zero beta/alpha/canary.
+2. **Monorepo Setup**: pnpm workspaces + Turborepo + Biome + TypeScript 7 + Vite 8 + Vitest 5.
+3. **Core Engine + Unit Tests**: Build `src/core/` and pass full core unit tests before UI.
+4. **React Components & Hooks**: Build `Toaster`, `ToastItem`, `ToastIcon`, `ToastProgress`, hooks, swipe gestures, keyboard navigation.
+5. **Glassmorphism Design System**: Author `styles/vetra-toast.css` with CSS variables, themes, animations, reduced motion, reduced transparency, responsive layout.
+6. **Advanced Functionality**: Queue promotion, stacking visual depth, duplicate prevention, pause/resume sync, SSR safety.
+7. **Examples, Playground & Docs**:
+   - `examples/react-vite/`
+   - `examples/nextjs-app/` (Next.js 16 App Router)
+   - `apps/playground/` (Next.js 16 + Tailwind CSS v4 interactive showcase)
+   - `apps/docs/` (Complete documentation site + markdown guides)
+8. **Comprehensive Testing**: Unit tests, React Testing Library integration tests, `axe-core` accessibility tests, SSR render tests (`renderToString`), and Playwright E2E tests.
+9. **Package Build & Export Validation**: Build library via Vite 8 + TypeScript 7 declarations, verify `package.json` exports, CJS/ESM imports, CSS import, and `npm pack --dry-run`.
+10. **CI/CD & Release Readiness**: GitHub Actions CI + release workflows, `README.md`, `LICENSE` (MIT), `CHANGELOG.md`, `CONTRIBUTING.md`.
+
+## 5. Quality Gates (Must Pass Before Completion)
+
+- Zero TypeScript errors across all workspaces (`tsc --noEmit`).
+- Zero Biome lint/format errors (`biome check`).
+- 100% passing Vitest unit, integration, SSR, and accessibility test suites.
+- Passing Playwright E2E tests against live rendered app.
+- Successful production builds for `vetra-toast`, `apps/playground`, `apps/docs`, `examples/react-vite`, and `examples/nextjs-app`.
+- Validated packed tarball contents and real import smoke test (ESM + CJS + TS types + CSS).
