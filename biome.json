@@ -9,6 +9,8 @@
     "ignoreUnknown": true,
     "includes": [
       "**",
+      "!**/*.md",
+      "!**/.skill",
       "!**/dist",
       "!**/.next",
       "!**/.turbo",
@@ -27,7 +29,6 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
       "suspicious": {
         "noExplicitAny": "error"
       },

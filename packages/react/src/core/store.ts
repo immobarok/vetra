@@ -472,7 +472,8 @@ export class ToastStore {
     const finite = isFiniteDuration(nextDuration);
     const durationChanged = nextDuration !== current.duration;
     const nextShowProgress =
-      patch.showProgress ?? (durationChanged ? finite && nextVariant !== "loading" : current.showProgress);
+      patch.showProgress ??
+      (durationChanged ? finite && nextVariant !== "loading" : current.showProgress);
 
     const nextDedupeKey =
       patch.dedupeKey ??
@@ -697,10 +698,7 @@ export class ToastStore {
   }
 }
 
-export function createToastStore(
-  config?: Partial<ToastStoreConfig>,
-  clock?: Clock,
-): ToastStore {
+export function createToastStore(config?: Partial<ToastStoreConfig>, clock?: Clock): ToastStore {
   return new ToastStore(config, clock);
 }
 

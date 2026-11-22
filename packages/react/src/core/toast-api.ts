@@ -10,17 +10,10 @@ import type {
 import { defaultToastStore, type ToastStore } from "./store.js";
 
 function isPromiseDescriptor(value: unknown): value is ToastPromiseDescriptor {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "title" in value &&
-    !("$$typeof" in value)
-  );
+  return typeof value === "object" && value !== null && "title" in value && !("$$typeof" in value);
 }
 
-function normalizeDescriptor(
-  input: ReactNode | ToastPromiseDescriptor,
-): ToastUpdateOptions {
+function normalizeDescriptor(input: ReactNode | ToastPromiseDescriptor): ToastUpdateOptions {
   if (isPromiseDescriptor(input)) {
     return {
       title: input.title,
