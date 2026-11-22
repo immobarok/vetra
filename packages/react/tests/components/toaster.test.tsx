@@ -33,6 +33,16 @@ describe("Toaster component", () => {
     expect(alerts).toHaveLength(2);
     const statuses = screen.getAllByRole("status");
     expect(statuses).toHaveLength(3);
+
+    // Verify premium animated SVG icons render with unique gradient IDs per toast instance.
+    expect(document.querySelector(".vt-svg-success")).toBeInTheDocument();
+    expect(document.querySelector(".vt-svg-error")).toBeInTheDocument();
+    expect(document.querySelector(".vt-svg-warning")).toBeInTheDocument();
+    expect(document.querySelector(".vt-svg-info")).toBeInTheDocument();
+    expect(document.querySelector(".vt-svg-loading")).toBeInTheDocument();
+
+    const gradIds = Array.from(document.querySelectorAll("linearGradient")).map((el) => el.id);
+    expect(new Set(gradIds).size).toBe(gradIds.length);
   });
 
   it("supports all 6 positioning options and per-toast position overrides", () => {

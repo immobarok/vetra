@@ -24,6 +24,12 @@ test.describe("Vetra Toast Playground E2E", () => {
     const backdropFilter = await toastCard.evaluate((el) => getComputedStyle(el).backdropFilter);
     expect(backdropFilter).toContain("blur(");
 
+    // Confirm bespoke animated SVG icon renders with active CSS animation choreography.
+    const iconAnimation = await toastCard
+      .locator(".vt-success-check")
+      .evaluate((el) => getComputedStyle(el).animationName);
+    expect(iconAnimation).toContain("vt-stroke-draw");
+
     // Dismiss with close button.
     await toastCard.getByRole("button", { name: "Dismiss notification" }).click();
     await expect(toastCard).toBeHidden();

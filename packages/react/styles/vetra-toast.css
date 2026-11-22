@@ -389,39 +389,443 @@
 }
 
 .vt-icon-badge {
+  position: relative;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  margin-top: 1px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  margin-top: 0;
+  border-radius: 11px;
   color: var(--vt-accent);
-  background: color-mix(in srgb, var(--vt-accent) 16%, transparent);
-  border: 1px solid color-mix(in srgb, var(--vt-accent) 28%, transparent);
-  box-shadow: 0 0 18px -4px color-mix(in srgb, var(--vt-accent) 45%, transparent);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--vt-accent) 26%, rgba(255, 255, 255, 0.14)) 0%,
+    color-mix(in srgb, var(--vt-accent) 10%, transparent) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--vt-accent) 34%, rgba(255, 255, 255, 0.12));
+  box-shadow:
+    0 0 22px -4px color-mix(in srgb, var(--vt-accent) 52%, transparent),
+    0 1px 0 0 rgba(255, 255, 255, 0.24) inset;
+  overflow: visible;
+  animation: vt-badge-pop 520ms var(--vt-ease-spring) both;
+}
+
+.vt-icon-inner {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+}
+
+/* Expanding sonar ring pulse on icon entrance */
+.vt-icon-pulse {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1.5px solid color-mix(in srgb, var(--vt-accent) 72%, #ffffff);
+  pointer-events: none;
+  opacity: 0;
+  animation: vt-sonar-ring 780ms cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+}
+
+.vt-icon-badge[data-vt-variant="loading"] .vt-icon-pulse {
+  animation: vt-sonar-breathe 2.2s ease-in-out infinite;
 }
 
 .vt-svg {
-  width: 17px;
-  height: 17px;
+  width: 21px;
+  height: 21px;
   display: block;
+  overflow: visible;
 }
 
-.vt-spinner {
-  width: 15px;
-  height: 15px;
-  border-radius: 999px;
-  border: 2px solid color-mix(in srgb, var(--vt-accent) 25%, transparent);
-  border-top-color: var(--vt-accent);
-  border-right-color: var(--vt-accent);
-  animation: vt-spin 720ms linear infinite;
+/* --- Success Icon Choreography --- */
+.vt-success-fill {
+  opacity: 0;
+  transform-origin: 12px 12px;
+  animation: vt-fill-bloom 460ms var(--vt-ease-spring) 80ms both;
+}
+
+.vt-success-ring {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transform-origin: 12px 12px;
+  transform: rotate(-90deg);
+  animation: vt-stroke-draw 520ms cubic-bezier(0.32, 0.95, 0.45, 1) 60ms both;
+}
+
+.vt-success-check {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transform-origin: 12px 12px;
+  animation:
+    vt-stroke-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both,
+    vt-check-bounce 420ms var(--vt-ease-spring) 340ms both;
+}
+
+.vt-spark {
+  opacity: 0;
+  transform-origin: 12px 12px;
+}
+
+.vt-spark-1 {
+  animation: vt-spark-burst-1 620ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
+}
+.vt-spark-2 {
+  animation: vt-spark-burst-2 640ms cubic-bezier(0.16, 1, 0.3, 1) 330ms both;
+}
+.vt-spark-3 {
+  animation: vt-spark-burst-3 620ms cubic-bezier(0.16, 1, 0.3, 1) 360ms both;
+}
+.vt-spark-4 {
+  animation: vt-spark-burst-4 640ms cubic-bezier(0.16, 1, 0.3, 1) 390ms both;
+}
+
+/* --- Error Icon Choreography --- */
+.vt-svg-error {
+  transform-origin: 12px 12px;
+  animation: vt-error-shake 480ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 290ms both;
+}
+
+.vt-error-fill {
+  opacity: 0;
+  transform-origin: 12px 12px;
+  animation: vt-fill-bloom 420ms var(--vt-ease-spring) 70ms both;
+}
+
+.vt-error-frame {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: vt-stroke-draw 460ms cubic-bezier(0.25, 1, 0.5, 1) 40ms both;
+}
+
+.vt-error-line-1 {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: vt-stroke-draw 260ms cubic-bezier(0.22, 1, 0.36, 1) 170ms both;
+}
+
+.vt-error-line-2 {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: vt-stroke-draw 260ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+}
+
+/* --- Warning Icon Choreography --- */
+.vt-svg-warning {
+  transform-origin: 12px 13px;
+  animation: vt-warning-wobble 620ms var(--vt-ease-spring) 220ms both;
+}
+
+.vt-warning-fill {
+  opacity: 0;
+  transform-origin: 12px 13px;
+  animation: vt-fill-bloom 440ms var(--vt-ease-spring) 90ms both;
+}
+
+.vt-warning-frame {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: vt-stroke-draw 520ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
+}
+
+.vt-warning-stem {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: vt-stroke-draw 300ms var(--vt-ease-spring) 230ms both;
+}
+
+.vt-warning-dot {
+  transform-origin: 12px 16.1px;
+  animation: vt-dot-pop 380ms var(--vt-ease-spring) 340ms both;
+}
+
+/* --- Info Icon Choreography --- */
+.vt-info-fill {
+  opacity: 0;
+  transform-origin: 12px 12px;
+  animation: vt-fill-bloom 440ms var(--vt-ease-spring) 70ms both;
+}
+
+.vt-info-ring {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transform-origin: 12px 12px;
+  transform: rotate(-90deg);
+  animation: vt-stroke-draw 480ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
+}
+
+.vt-info-glint {
+  opacity: 0;
+  transform-origin: 12px 12px;
+  animation: vt-info-orbit 1100ms cubic-bezier(0.4, 0, 0.2, 1) 280ms both;
+}
+
+.vt-info-dot {
+  transform-origin: 12px 8.25px;
+  animation: vt-dot-pop 380ms var(--vt-ease-spring) 220ms both;
+}
+
+.vt-info-stem {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: vt-stroke-draw 340ms var(--vt-ease-spring) 260ms both;
+}
+
+/* --- Loading Gyroscope Orbital Choreography --- */
+.vt-loader-outer {
+  transform-origin: 12px 12px;
+  animation:
+    vt-spin 1.15s linear infinite,
+    vt-orbit-dash 1.65s ease-in-out infinite;
+}
+
+.vt-loader-inner {
+  transform-origin: 12px 12px;
+  animation: vt-spin-reverse 0.9s linear infinite;
+}
+
+.vt-loader-core {
+  transform-origin: 12px 12px;
+  animation: vt-core-breathe 1.4s ease-in-out infinite;
+}
+
+/* --- Icon Keyframes --- */
+@keyframes vt-badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.62) rotate(-8deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.07) rotate(1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes vt-sonar-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.52);
+  }
+}
+
+@keyframes vt-sonar-breathe {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.14);
+  }
+}
+
+@keyframes vt-stroke-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes vt-fill-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  100% {
+    opacity: 0.15;
+    transform: scale(1);
+  }
+}
+
+@keyframes vt-check-bounce {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes vt-spark-burst-1 {
+  0% {
+    opacity: 0;
+    transform: translate(3px, 3px) scale(0.2);
+  }
+  35% {
+    opacity: 0.95;
+    transform: translate(-1.5px, -1.5px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-3.5px, -3.5px) scale(0.3);
+  }
+}
+
+@keyframes vt-spark-burst-2 {
+  0% {
+    opacity: 0;
+    transform: translate(-3px, 3px) scale(0.2);
+  }
+  35% {
+    opacity: 0.95;
+    transform: translate(1.5px, -1.5px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3.5px, -3.5px) scale(0.3);
+  }
+}
+
+@keyframes vt-spark-burst-3 {
+  0% {
+    opacity: 0;
+    transform: translate(-3px, -3px) scale(0.2);
+  }
+  35% {
+    opacity: 0.9;
+    transform: translate(1.5px, 1.5px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3.2px, 3.2px) scale(0.3);
+  }
+}
+
+@keyframes vt-spark-burst-4 {
+  0% {
+    opacity: 0;
+    transform: translate(3px, -3px) scale(0.2);
+  }
+  35% {
+    opacity: 0.9;
+    transform: translate(-1.5px, 1.5px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-3.2px, 3.2px) scale(0.3);
+  }
+}
+
+@keyframes vt-error-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-2.2px) rotate(-3deg);
+  }
+  45% {
+    transform: translateX(2px) rotate(2.5deg);
+  }
+  70% {
+    transform: translateX(-1.1px) rotate(-1.2deg);
+  }
+  88% {
+    transform: translateX(0.6px) rotate(0.5deg);
+  }
+}
+
+@keyframes vt-warning-wobble {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-6deg) scale(1.05);
+  }
+  55% {
+    transform: rotate(4.5deg) scale(1.02);
+  }
+  80% {
+    transform: rotate(-2deg) scale(1);
+  }
+}
+
+@keyframes vt-dot-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes vt-info-orbit {
+  0% {
+    opacity: 0;
+    transform: rotate(-90deg);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(270deg);
+  }
 }
 
 @keyframes vt-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes vt-spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes vt-orbit-dash {
+  0% {
+    stroke-dasharray: 18 82;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 64 36;
+    stroke-dashoffset: -18;
+  }
+  100% {
+    stroke-dasharray: 18 82;
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes vt-core-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.78);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
   }
 }
 
@@ -646,8 +1050,47 @@
     transition: opacity 140ms ease;
   }
 
-  .vt-spinner {
-    animation-duration: 1800ms;
+  .vt-icon-badge,
+  .vt-svg-error,
+  .vt-svg-warning,
+  .vt-success-check,
+  .vt-success-ring,
+  .vt-error-frame,
+  .vt-error-line-1,
+  .vt-error-line-2,
+  .vt-warning-frame,
+  .vt-warning-stem,
+  .vt-warning-dot,
+  .vt-info-ring,
+  .vt-info-dot,
+  .vt-info-stem {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .vt-success-fill,
+  .vt-error-fill,
+  .vt-warning-fill,
+  .vt-info-fill {
+    animation: none;
+    opacity: 0.15;
+  }
+
+  .vt-icon-pulse,
+  .vt-spark,
+  .vt-info-glint {
+    animation: none;
+    opacity: 0;
+  }
+
+  .vt-loader-outer {
+    animation: vt-spin 2.2s linear infinite;
+    stroke-dasharray: 55 45;
+  }
+
+  .vt-loader-inner,
+  .vt-loader-core {
+    animation: none;
   }
 
   @keyframes vt-fade-in {
