@@ -1,0 +1,84 @@
+{
+  "name": "vetra-toast",
+  "version": "1.0.0",
+  "description": "Premium glassmorphism toast notification library for modern React and Next.js applications.",
+  "keywords": [
+    "react",
+    "nextjs",
+    "toast",
+    "notifications",
+    "glassmorphism",
+    "ui",
+    "accessible",
+    "typescript"
+  ],
+  "homepage": "https://github.com/vetra-ui/vetra-toast#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vetra-ui/vetra-toast.git",
+    "directory": "packages/react"
+  },
+  "bugs": {
+    "url": "https://github.com/vetra-ui/vetra-toast/issues"
+  },
+  "license": "MIT",
+  "author": "Vetra Toast Contributors",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core.js",
+      "require": "./dist/core.cjs"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "dev": "vite build --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:exports": "node tests/exports.test.mjs",
+    "clean": "rm -rf dist coverage"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}
