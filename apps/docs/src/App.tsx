@@ -158,27 +158,42 @@ export function App() {
               </thead>
               <tbody>
                 <tr>
-                  <td><code>toast(title, options?)</code></td>
+                  <td>
+                    <code>toast(title, options?)</code>
+                  </td>
                   <td>Triggers a default notification and returns its unique ID.</td>
                 </tr>
                 <tr>
-                  <td><code>toast.success / error / warning / info / loading</code></td>
+                  <td>
+                    <code>toast.success / error / warning / info / loading</code>
+                  </td>
                   <td>Variant helpers with semantic icons, colors, and ARIA roles.</td>
                 </tr>
                 <tr>
-                  <td><code>toast.promise(promise, messages, options?)</code></td>
-                  <td>Tracks an async operation through loading, success, and error states without unhandled rejections.</td>
+                  <td>
+                    <code>toast.promise(promise, messages, options?)</code>
+                  </td>
+                  <td>
+                    Tracks an async operation through loading, success, and error states without
+                    unhandled rejections.
+                  </td>
                 </tr>
                 <tr>
-                  <td><code>toast.update(id, options)</code></td>
+                  <td>
+                    <code>toast.update(id, options)</code>
+                  </td>
                   <td>Updates an existing toast in place (e.g., loading → success).</td>
                 </tr>
                 <tr>
-                  <td><code>toast.dismiss(id)</code> / <code>toast.dismissAll()</code></td>
+                  <td>
+                    <code>toast.dismiss(id)</code> / <code>toast.dismissAll()</code>
+                  </td>
                   <td>Dismisses a single toast or clears all visible and queued toasts.</td>
                 </tr>
                 <tr>
-                  <td><code>toast.custom(render, options?)</code></td>
+                  <td>
+                    <code>toast.custom(render, options?)</code>
+                  </td>
                   <td>Renders custom React content inside the glassmorphism container.</td>
                 </tr>
               </tbody>
@@ -258,9 +273,9 @@ export function App() {
           <article>
             <h1>Promise Notifications</h1>
             <p className="docs-lead">
-              Bind any Promise or async factory directly to a notification lifecycle. Fire-and-forget
-              rejections are handled safely with zero unhandled promise rejections; call{" "}
-              <code>.unwrap()</code> when you want the original promise result.
+              Bind any Promise or async factory directly to a notification lifecycle.
+              Fire-and-forget rejections are handled safely with zero unhandled promise rejections;
+              call <code>.unwrap()</code> when you want the original promise result.
             </p>
             <pre className="docs-code">
               {`toast.promise(uploadFile(), {
@@ -400,8 +415,8 @@ import { Toaster, toast } from "vetra-toast";`}
             <h1>Troubleshooting</h1>
             <h2>Toasts render unstyled</h2>
             <p>
-              Ensure <code>import &quot;vetra-toast/styles.css&quot;;</code> is imported in your root
-              entry or global CSS (<code>@import &quot;vetra-toast/styles.css&quot;;</code>).
+              Ensure <code>import &quot;vetra-toast/styles.css&quot;;</code> is imported in your
+              root entry or global CSS (<code>@import &quot;vetra-toast/styles.css&quot;;</code>).
             </p>
             <h2>Toasts don&apos;t appear</h2>
             <p>

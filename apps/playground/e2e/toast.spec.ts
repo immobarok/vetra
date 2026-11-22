@@ -55,7 +55,7 @@ test.describe("Vetra Toast Playground E2E", () => {
     await expect(page.locator("[data-vt-count='2']")).toBeVisible();
 
     // Focus toast and dismiss via Escape key.
-    const dedupeCard = page.locator('[data-vt-toast]', { hasText: "Duplicate check" });
+    const dedupeCard = page.locator("[data-vt-toast]", { hasText: "Duplicate check" });
     await dedupeCard.focus();
     await page.keyboard.press("Escape");
     await expect(dedupeCard).toBeHidden();

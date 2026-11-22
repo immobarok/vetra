@@ -46,14 +46,11 @@ export default function HomePage() {
         <button
           type="button"
           onClick={() =>
-            toast.promise(
-              new Promise((resolve) => setTimeout(() => resolve("OK"), 800)),
-              {
-                loading: "Revalidating cache...",
-                success: "Cache revalidated!",
-                error: "Revalidation failed!",
-              },
-            )
+            toast.promise(new Promise((resolve) => setTimeout(() => resolve("OK"), 800)), {
+              loading: "Revalidating cache...",
+              success: "Cache revalidated!",
+              error: "Revalidation failed!",
+            })
           }
           style={{
             padding: "10px 16px",

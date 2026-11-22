@@ -112,7 +112,9 @@ export default function PlaygroundPage() {
   return (
     <div
       className={`min-h-screen transition-colors duration-300 ${
-        isLightBackdrop ? "playground-aurora-light text-slate-900" : "playground-aurora text-slate-100"
+        isLightBackdrop
+          ? "playground-aurora-light text-slate-900"
+          : "playground-aurora text-slate-100"
       }`}
     >
       <Toaster
@@ -133,9 +135,7 @@ export default function PlaygroundPage() {
             <span>•</span>
             <span>Next.js 16 + React 19</span>
           </div>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-            Vetra Toast Playground
-          </h1>
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Vetra Toast Playground</h1>
           <p
             className={`max-w-2xl text-base leading-relaxed ${
               isLightBackdrop ? "text-slate-600" : "text-slate-300"

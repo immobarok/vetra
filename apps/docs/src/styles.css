@@ -18,8 +18,7 @@ body {
     "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   background:
     radial-gradient(50% 40% at 15% 10%, rgba(56, 189, 248, 0.14), transparent 65%),
-    radial-gradient(45% 40% at 85% 15%, rgba(167, 139, 250, 0.14), transparent 65%),
-    var(--docs-bg);
+    radial-gradient(45% 40% at 85% 15%, rgba(167, 139, 250, 0.14), transparent 65%), var(--docs-bg);
   color: var(--docs-text);
   line-height: 1.65;
 }
@@ -75,7 +74,9 @@ body {
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .docs-nav button:hover {
