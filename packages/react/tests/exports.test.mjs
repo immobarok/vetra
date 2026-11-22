@@ -16,6 +16,7 @@ const requiredFiles = [
   "core.cjs",
   "core/index.d.ts",
   "styles.css",
+  "styles.css.d.ts",
 ];
 
 for (const file of requiredFiles) {

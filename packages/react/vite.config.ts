@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
@@ -12,6 +12,7 @@ function copyStylesPlugin(): Plugin {
       const distDir = resolve(rootDir, "dist");
       mkdirSync(distDir, { recursive: true });
       copyFileSync(resolve(rootDir, "styles/vetra-toast.css"), resolve(distDir, "styles.css"));
+      writeFileSync(resolve(distDir, "styles.css.d.ts"), "export {};\n", "utf8");
     },
   };
 }
