@@ -8,8 +8,22 @@ import {
 } from "react";
 import type { ToastStore } from "../core/store.js";
 import { useSwipe } from "../hooks/use-swipe.js";
-import type { ToastPosition, ToastRecord } from "../types/index.js";
-import { cx } from "../utils/merge.js";
+import type {
+  SwipeDirection,
+  ToastAnimationPreset,
+  ToastClassNames,
+  ToastCloseButtonPosition,
+  ToastGlassPreset,
+  ToastIconAnimation,
+  ToastIcons,
+  ToastPosition,
+  ToastProgressPosition,
+  ToastRadiusPreset,
+  ToastRecord,
+  ToastSize,
+  ToastVariant,
+} from "../types/index.js";
+import { cx, mergeClassNames, resolveIconAnimationMode } from "../utils/merge.js";
 import { ToastIcon } from "./ToastIcon.js";
 import { ToastProgress } from "./ToastProgress.js";
 
@@ -20,13 +34,49 @@ export interface ToastItemProps {
   position: ToastPosition;
   expanded: boolean;
   store: ToastStore;
+  glassDefault: ToastGlassPreset;
+  radiusDefault: ToastRadiusPreset;
+  sizeDefault: ToastSize;
+  ambientGlowDefault: boolean;
+  animationDefault: ToastAnimationPreset;
+  iconAnimationDefault: ToastIconAnimation;
   showCloseButton: boolean;
+  closeButtonPositionDefault: ToastCloseButtonPosition;
+  showCloseOnHoverDefault: boolean;
   showProgressDefault: boolean;
+  progressPositionDefault: ToastProgressPosition;
+  progressHeightDefault: number;
   pauseOnHoverDefault: boolean;
   pauseOnFocusDefault: boolean;
   swipeToDismissDefault: boolean;
+  swipeDirectionsDefault?: readonly SwipeDirection[];
   richColors: boolean;
+  icons?: ToastIcons;
+  classNames?: ToastClassNames;
   toastClassName?: string;
+}
+
+function resolveGlobalVariantIcon(
+  variant: ToastVariant,
+  icons: ToastIcons | undefined,
+): ReactNode | undefined {
+  if (!icons) {
+    return undefined;
+  }
+  switch (variant) {
+    case "success":
+      return icons.success;
+    case "error":
+      return icons.error;
+    case "warning":
+      return icons.warning;
+    case "info":
+      return icons.info;
+    case "loading":
+      return icons.loading;
+    default:
+      return undefined;
+  }
 }
 
 export const ToastItem = memo(function ToastItem({
@@ -36,19 +86,50 @@ export const ToastItem = memo(function ToastItem({
   position,
   expanded,
   store,
+  glassDefault,
+  radiusDefault,
+  sizeDefault,
+  ambientGlowDefault,
+  animationDefault,
+  iconAnimationDefault,
   showCloseButton,
+  closeButtonPositionDefault,
+  showCloseOnHoverDefault,
   showProgressDefault,
+  progressPositionDefault,
+  progressHeightDefault,
   pauseOnHoverDefault,
   pauseOnFocusDefault,
   swipeToDismissDefault,
+  swipeDirectionsDefault,
   richColors,
+  icons,
+  classNames,
   toastClassName,
 }: ToastItemProps): ReactNode {
   const canHoverPause = pauseOnHoverDefault && toast.pauseOnHover;
   const canFocusPause = pauseOnFocusDefault && toast.pauseOnFocus;
   const canSwipe = swipeToDismissDefault && toast.swipeToDismiss && toast.dismissible;
-  const shouldShowProgress =
-    showProgressDefault && toast.showProgress && toast.status !== "exiting";
+  const shouldShowProgress = showProgressDefault && toast.showProgress && toast.status !== "exiting";
+  const shouldShowClose = (toast.closeButton ?? showCloseButton) && toast.dismissible;
+
+  const effectiveGlass = toast.glass ?? glassDefault;
+  const effectiveRadius = toast.radius ?? radiusDefault;
+  const effectiveSize = toast.size ?? sizeDefault;
+  const effectiveGlow = toast.ambientGlow ?? ambientGlowDefault;
+  const effectiveAnimation = toast.animation ?? animationDefault;
+  const effectiveIconAnimation = resolveIconAnimationMode(
+    toast.iconAnimation ?? iconAnimationDefault,
+  );
+  const effectiveProgressPos = toast.progressPosition ?? progressPositionDefault;
+  const effectiveProgressHeight = toast.progressHeight ?? progressHeightDefault;
+  const effectiveClosePos = toast.closeButtonPosition ?? closeButtonPositionDefault;
+  const effectiveCloseOnHover = toast.showCloseOnHover ?? showCloseOnHoverDefault;
+  const effectiveSwipeDirections = toast.swipeDirections ?? swipeDirectionsDefault;
+  const resolvedClassNames = mergeClassNames(classNames, toast.classNames);
+
+  const effectiveIcon =
+    toast.icon !== undefined ? toast.icon : resolveGlobalVariantIcon(toast.variant, icons);
 
   const handleDismiss = useCallback(() => {
     store.dismiss(toast.id, "user");
@@ -73,6 +154,7 @@ export const ToastItem = memo(function ToastItem({
   const { swipeState, handlers: swipeHandlers } = useSwipe({
     enabled: canSwipe,
     position,
+    directions: effectiveSwipeDirections,
     onSwipeStart: handleSwipeStart,
     onSwipeCancel: handleSwipeCancel,
     onDismiss: handleDismiss,
@@ -132,6 +214,36 @@ export const ToastItem = memo(function ToastItem({
 
   const isCustom = toast.variant === "custom" && typeof toast.customRender === "function";
 
+  const closeButtonEl = shouldShowClose ? (
+    <button
+      type="button"
+      className={cx(
+        "vt-close",
+        effectiveClosePos === "floating" && "vt-close-floating",
+        effectiveClosePos === "top-left" && "vt-close-left",
+        effectiveCloseOnHover && "vt-close-hover-only",
+        resolvedClassNames?.closeButton,
+      )}
+      aria-label="Dismiss notification"
+      data-vt-close=""
+      data-vt-close-position={effectiveClosePos}
+      onClick={handleDismiss}
+    >
+      {icons?.close !== undefined ? (
+        icons.close
+      ) : (
+        <svg viewBox="0 0 16 16" fill="none" className="vt-close-svg" aria-hidden="true">
+          <path
+            d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+          />
+        </svg>
+      )}
+    </button>
+  ) : null;
+
   return (
     <li
       className={cx("vt-toast-slot", expanded && "vt-toast-slot-expanded")}
@@ -148,7 +260,9 @@ export const ToastItem = memo(function ToastItem({
           "vt-toast",
           richColors && "vt-toast-rich",
           swipeState.isSwiping && "vt-toast-swiping",
+          effectiveClosePos === "floating" && "vt-toast-floating-close",
           toastClassName,
+          resolvedClassNames?.toast,
           toast.className,
         )}
         role={toast.role}
@@ -163,6 +277,11 @@ export const ToastItem = memo(function ToastItem({
         data-vt-paused={toast.paused ? "true" : "false"}
         data-vt-swiping={swipeState.isSwiping ? "true" : "false"}
         data-vt-position={position}
+        data-vt-glass={effectiveGlass}
+        data-vt-radius={effectiveRadius}
+        data-vt-size={effectiveSize}
+        data-vt-glow={effectiveGlow ? "true" : "false"}
+        data-vt-animation={effectiveAnimation}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onFocus={handleFocus}
@@ -170,6 +289,8 @@ export const ToastItem = memo(function ToastItem({
         onKeyDown={handleKeyDown}
         {...swipeHandlers}
       >
+        {effectiveClosePos === "floating" && closeButtonEl}
+
         {isCustom && toast.customRender ? (
           <div className="vt-custom-content">
             {toast.customRender({
@@ -181,18 +302,24 @@ export const ToastItem = memo(function ToastItem({
             })}
           </div>
         ) : (
-          <div className="vt-body">
-            <ToastIcon variant={toast.variant} icon={toast.icon} />
-            <div className="vt-content">
+          <div className={cx("vt-body", resolvedClassNames?.body)}>
+            {effectiveClosePos === "top-left" && closeButtonEl}
+            <ToastIcon
+              variant={toast.variant}
+              icon={effectiveIcon}
+              animationMode={effectiveIconAnimation}
+              className={resolvedClassNames?.icon}
+            />
+            <div className={cx("vt-content", resolvedClassNames?.content)}>
               <div className="vt-header">
                 {toast.title !== undefined && toast.title !== null && (
-                  <div className="vt-title" data-vt-title="">
+                  <div className={cx("vt-title", resolvedClassNames?.title)} data-vt-title="">
                     {toast.title}
                   </div>
                 )}
                 {toast.count > 1 && (
                   <span
-                    className="vt-count-badge"
+                    className={cx("vt-count-badge", resolvedClassNames?.countBadge)}
                     title={`${toast.count} occurrences`}
                     data-vt-count={toast.count}
                   >
@@ -201,16 +328,19 @@ export const ToastItem = memo(function ToastItem({
                 )}
               </div>
               {toast.description !== undefined && toast.description !== null && (
-                <div className="vt-description" data-vt-description="">
+                <div
+                  className={cx("vt-description", resolvedClassNames?.description)}
+                  data-vt-description=""
+                >
                   {toast.description}
                 </div>
               )}
               {(toast.action || toast.cancel) && (
-                <div className="vt-actions" data-vt-actions="">
+                <div className={cx("vt-actions", resolvedClassNames?.actions)} data-vt-actions="">
                   {toast.action && (
                     <button
                       type="button"
-                      className="vt-btn vt-btn-primary"
+                      className={cx("vt-btn vt-btn-primary", resolvedClassNames?.actionButton)}
                       aria-label={toast.action.ariaLabel}
                       onClick={(event) => {
                         toast.action?.onClick(event);
@@ -222,7 +352,7 @@ export const ToastItem = memo(function ToastItem({
                   {toast.cancel && (
                     <button
                       type="button"
-                      className="vt-btn vt-btn-secondary"
+                      className={cx("vt-btn vt-btn-secondary", resolvedClassNames?.cancelButton)}
                       aria-label={toast.cancel.ariaLabel}
                       onClick={(event) => {
                         toast.cancel?.onClick(event);
@@ -234,24 +364,7 @@ export const ToastItem = memo(function ToastItem({
                 </div>
               )}
             </div>
-            {showCloseButton && toast.dismissible && (
-              <button
-                type="button"
-                className="vt-close"
-                aria-label="Dismiss notification"
-                data-vt-close=""
-                onClick={handleDismiss}
-              >
-                <svg viewBox="0 0 16 16" fill="none" className="vt-close-svg" aria-hidden="true">
-                  <path
-                    d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </button>
-            )}
+            {effectiveClosePos === "top-right" && closeButtonEl}
           </div>
         )}
 
@@ -260,6 +373,10 @@ export const ToastItem = memo(function ToastItem({
             duration={toast.duration}
             paused={toast.paused}
             variant={toast.variant}
+            position={effectiveProgressPos}
+            height={effectiveProgressHeight}
+            trackClassName={resolvedClassNames?.progress}
+            barClassName={resolvedClassNames?.progressBar}
             resetKey={`${toast.id}-${toast.duration}-${toast.count}-${toast.variant}`}
           />
         )}
