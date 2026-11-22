@@ -1,15 +1,16 @@
 import { type PointerEvent as ReactPointerEvent, useCallback, useRef, useState } from "react";
 import {
-  getDefaultSwipeAxis,
+  getDefaultSwipeDirections,
   SWIPE_DISMISS_THRESHOLD_PX,
   SWIPE_DRAG_DAMPENING,
   SWIPE_VELOCITY_THRESHOLD,
 } from "../animations/index.js";
-import type { ToastPosition } from "../types/index.js";
+import type { SwipeDirection, ToastPosition } from "../types/index.js";
 
 export interface UseSwipeOptions {
   enabled: boolean;
   position: ToastPosition;
+  directions?: readonly SwipeDirection[];
   onSwipeStart?: () => void;
   onSwipeCancel?: () => void;
   onDismiss: () => void;
@@ -49,6 +50,7 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
 export function useSwipe({
   enabled,
   position,
+  directions,
   onSwipeStart,
   onSwipeCancel,
   onDismiss,
@@ -60,32 +62,43 @@ export function useSwipe({
     startY: number;
     startTime: number;
     active: boolean;
+    lockedAxis: "x" | "y" | null;
   } | null>(null);
 
-  const axis = getDefaultSwipeAxis(position);
+  const allowedDirections =
+    directions && directions.length > 0 ? directions : getDefaultSwipeDirections(position);
+
+  const allowLeft = allowedDirections.includes("left");
+  const allowRight = allowedDirections.includes("right");
+  const allowUp = allowedDirections.includes("up");
+  const allowDown = allowedDirections.includes("down");
+  const supportsX = allowLeft || allowRight;
+  const supportsY = allowUp || allowDown;
 
   const computeDismissOffset = useCallback(
-    (dx: number, dy: number): { offsetX: number; offsetY: number; primaryDelta: number } => {
+    (
+      dx: number,
+      dy: number,
+      axis: "x" | "y",
+    ): { offsetX: number; offsetY: number; primaryDelta: number } => {
       if (axis === "x") {
-        const prefersRight = position.endsWith("right");
-        const isAligned = prefersRight ? dx >= 0 : dx <= 0;
+        const isAligned = (dx > 0 && allowRight) || (dx < 0 && allowLeft);
         const dampedX = isAligned ? dx : dx * SWIPE_DRAG_DAMPENING;
         return {
           offsetX: dampedX,
           offsetY: 0,
-          primaryDelta: prefersRight ? dx : -dx,
+          primaryDelta: isAligned ? Math.abs(dx) : 0,
         };
       }
-      const prefersUp = position.startsWith("top");
-      const isAligned = prefersUp ? dy <= 0 : dy >= 0;
+      const isAligned = (dy < 0 && allowUp) || (dy > 0 && allowDown);
       const dampedY = isAligned ? dy : dy * SWIPE_DRAG_DAMPENING;
       return {
         offsetX: 0,
         offsetY: dampedY,
-        primaryDelta: prefersUp ? -dy : dy,
+        primaryDelta: isAligned ? Math.abs(dy) : 0,
       };
     },
-    [axis, position],
+    [allowDown, allowLeft, allowRight, allowUp],
   );
 
   const resetSwipe = useCallback(
@@ -110,6 +123,7 @@ export function useSwipe({
         startY: event.clientY,
         startTime: Date.now(),
         active: false,
+        lockedAxis: null,
       };
       if (typeof event.currentTarget.setPointerCapture === "function") {
         try {
@@ -131,8 +145,21 @@ export function useSwipe({
 
       const dx = event.clientX - drag.startX;
       const dy = event.clientY - drag.startY;
-      const movement = axis === "x" ? Math.abs(dx) : Math.abs(dy);
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
 
+      if (!drag.lockedAxis) {
+        if (Math.max(absX, absY) < 6) {
+          return;
+        }
+        if (supportsX && supportsY) {
+          drag.lockedAxis = absX >= absY ? "x" : "y";
+        } else {
+          drag.lockedAxis = supportsX ? "x" : "y";
+        }
+      }
+
+      const movement = drag.lockedAxis === "x" ? absX : absY;
       if (!drag.active && movement < 6) {
         return;
       }
@@ -142,7 +169,7 @@ export function useSwipe({
         onSwipeStart?.();
       }
 
-      const { offsetX, offsetY, primaryDelta } = computeDismissOffset(dx, dy);
+      const { offsetX, offsetY, primaryDelta } = computeDismissOffset(dx, dy, drag.lockedAxis);
       const progress = Math.min(1, Math.max(0, primaryDelta / (SWIPE_DISMISS_THRESHOLD_PX * 1.5)));
       setSwipeState({
         isSwiping: true,
@@ -151,7 +178,7 @@ export function useSwipe({
         opacity: Math.max(0.25, 1 - progress * 0.7),
       });
     },
-    [axis, computeDismissOffset, onSwipeStart],
+    [computeDismissOffset, onSwipeStart, supportsX, supportsY],
   );
 
   const onPointerUp = useCallback(
@@ -171,7 +198,7 @@ export function useSwipe({
         }
       }
 
-      if (!drag.active) {
+      if (!drag.active || !drag.lockedAxis) {
         dragRef.current = null;
         return;
       }
@@ -179,7 +206,7 @@ export function useSwipe({
       const dx = event.clientX - drag.startX;
       const dy = event.clientY - drag.startY;
       const elapsed = Math.max(1, Date.now() - drag.startTime);
-      const { primaryDelta } = computeDismissOffset(dx, dy);
+      const { primaryDelta } = computeDismissOffset(dx, dy, drag.lockedAxis);
       const velocity = primaryDelta / elapsed;
 
       if (primaryDelta >= SWIPE_DISMISS_THRESHOLD_PX || velocity >= SWIPE_VELOCITY_THRESHOLD) {

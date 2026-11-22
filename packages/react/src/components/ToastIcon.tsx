@@ -1,12 +1,20 @@
 import { type ReactNode, useId } from "react";
-import type { ToastVariant } from "../types/index.js";
+import type { ToastIconAnimationMode, ToastVariant } from "../types/index.js";
+import { cx } from "../utils/merge.js";
 
 export interface ToastIconProps {
   variant: ToastVariant;
   icon?: ReactNode;
+  animationMode?: ToastIconAnimationMode;
+  className?: string;
 }
 
-export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
+export function ToastIcon({
+  variant,
+  icon,
+  animationMode = "default",
+  className,
+}: ToastIconProps): ReactNode {
   const uid = useId();
 
   if (icon === null) {
@@ -15,7 +23,12 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
 
   if (icon !== undefined) {
     return (
-      <span className="vt-icon-badge vt-icon-badge-custom" data-vt-icon="" aria-hidden="true">
+      <span
+        className={cx("vt-icon-badge vt-icon-badge-custom", className)}
+        data-vt-icon=""
+        data-vt-icon-animation={animationMode}
+        aria-hidden="true"
+      >
         <span className="vt-icon-inner">{icon}</span>
       </span>
     );
@@ -31,9 +44,10 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
   return (
     <span
       key={variant}
-      className="vt-icon-badge"
+      className={cx("vt-icon-badge", className)}
       data-vt-icon=""
       data-vt-variant={variant}
+      data-vt-icon-animation={animationMode}
       aria-hidden="true"
     >
       <span className="vt-icon-pulse" aria-hidden="true" />
@@ -59,9 +73,7 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
                 <stop offset="100%" stopColor="#a7f3d0" stopOpacity="0.95" />
               </linearGradient>
             </defs>
-            {/* Soft inner glass glow fill */}
             <circle cx="12" cy="12" r="8.75" fill="currentColor" className="vt-success-fill" />
-            {/* Precision animated outer seal ring */}
             <circle
               cx="12"
               cy="12"
@@ -72,7 +84,6 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
               pathLength={100}
               className="vt-success-ring"
             />
-            {/* Sculpted spring-drawn checkmark */}
             <path
               d="M8.1 12.35L10.75 15L16.1 9.35"
               stroke={`url(#${gradId})`}
@@ -82,35 +93,10 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
               pathLength={100}
               className="vt-success-check"
             />
-            {/* Micro celebration diamond sparkles */}
-            <circle
-              cx="4.2"
-              cy="4.8"
-              r="1.05"
-              fill="currentColor"
-              className="vt-spark vt-spark-1"
-            />
-            <circle
-              cx="19.8"
-              cy="4.8"
-              r="0.95"
-              fill="currentColor"
-              className="vt-spark vt-spark-2"
-            />
-            <circle
-              cx="20.2"
-              cy="18.8"
-              r="0.9"
-              fill="currentColor"
-              className="vt-spark vt-spark-3"
-            />
-            <circle
-              cx="4.2"
-              cy="18.8"
-              r="0.85"
-              fill="currentColor"
-              className="vt-spark vt-spark-4"
-            />
+            <circle cx="4.2" cy="4.8" r="1.05" fill="currentColor" className="vt-spark vt-spark-1" />
+            <circle cx="19.8" cy="4.8" r="0.95" fill="currentColor" className="vt-spark vt-spark-2" />
+            <circle cx="20.2" cy="18.8" r="0.9" fill="currentColor" className="vt-spark vt-spark-3" />
+            <circle cx="4.2" cy="18.8" r="0.85" fill="currentColor" className="vt-spark vt-spark-4" />
           </svg>
         )}
 
@@ -135,7 +121,6 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
                 <stop offset="100%" stopColor="currentColor" stopOpacity="1" />
               </linearGradient>
             </defs>
-            {/* Geometric precision octagon shield */}
             <path
               d="M8.4 3.4H15.6L20.6 8.4V15.6L15.6 20.6H8.4L3.4 15.6V8.4L8.4 3.4Z"
               fill="currentColor"
@@ -149,7 +134,6 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
               pathLength={100}
               className="vt-error-frame"
             />
-            {/* Dual sequential cross strokes */}
             <path
               d="M9.1 9.1L14.9 14.9"
               stroke={`url(#${gradId})`}
@@ -190,7 +174,6 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
                 <stop offset="100%" stopColor="currentColor" stopOpacity="1" />
               </linearGradient>
             </defs>
-            {/* Sculpted rounded triangle prism */}
             <path
               d="M10.42 4.65C11.12 3.43 12.88 3.43 13.58 4.65L20.38 16.45C21.08 17.67 20.2 19.2 18.8 19.2H5.2C3.8 19.2 2.92 17.67 3.62 16.45L10.42 4.65Z"
               fill="currentColor"
@@ -204,7 +187,6 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
               pathLength={100}
               className="vt-warning-frame"
             />
-            {/* Drop-in exclamation stem & dot */}
             <path
               d="M12 9.1V13.15"
               stroke={`url(#${gradId})`}
@@ -248,7 +230,6 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
               pathLength={100}
               className="vt-info-ring"
             />
-            {/* Orbital glint arc */}
             <circle
               cx="12"
               cy="12"
@@ -305,7 +286,6 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
                 <stop offset="100%" stopColor="currentColor" stopOpacity="0.1" />
               </linearGradient>
             </defs>
-            {/* Subtle track */}
             <circle
               cx="12"
               cy="12"
@@ -314,7 +294,6 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
               strokeOpacity="0.18"
               strokeWidth="1.8"
             />
-            {/* Outer luminous orbital arc */}
             <circle
               cx="12"
               cy="12"
@@ -325,7 +304,6 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
               pathLength={100}
               className="vt-loader-outer"
             />
-            {/* Counter-rotating inner gyroscope ring */}
             <circle
               cx="12"
               cy="12"
@@ -337,7 +315,6 @@ export function ToastIcon({ variant, icon }: ToastIconProps): ReactNode {
               pathLength={100}
               className="vt-loader-inner"
             />
-            {/* Breathing crystal core */}
             <circle cx="12" cy="12" r="2.1" fill="currentColor" className="vt-loader-core" />
           </svg>
         )}

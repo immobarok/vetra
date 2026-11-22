@@ -1,15 +1,17 @@
 import { DEFAULT_EXIT_DURATION_MS } from "../animations/index.js";
 import type {
   PauseReason,
+  ToastDefaultOptions,
   ToastOptions,
   ToastRecord,
   ToastStoreConfig,
   ToastStoreSnapshot,
   ToastUpdateOptions,
   ToastVariant,
+  VariantToastDefault,
 } from "../types/index.js";
 import { generateToastId } from "../utils/id.js";
-import { isFiniteDuration } from "../utils/merge.js";
+import { cx, isFiniteDuration, mergeClassNames } from "../utils/merge.js";
 import { type Clock, PauseableTimer } from "./timer.js";
 
 export type StoreListener = () => void;
@@ -19,6 +21,7 @@ const DEFAULT_CONFIG: ToastStoreConfig = {
   visibleToasts: 4,
   exitDuration: DEFAULT_EXIT_DURATION_MS,
   preventDuplicates: false,
+  toastOptions: undefined,
 };
 
 export const EMPTY_SNAPSHOT: ToastStoreSnapshot = Object.freeze({
@@ -63,6 +66,51 @@ function computeDedupeKey(
     return undefined;
   }
   return `${variant}::${titleStr}::${descStr}`;
+}
+
+function resolveVariantDefaults(
+  defaults: ToastDefaultOptions | undefined,
+  variant: ToastVariant,
+): VariantToastDefault {
+  if (!defaults) {
+    return {};
+  }
+  const {
+    default: defaultPreset,
+    success,
+    error,
+    warning,
+    info,
+    loading,
+    custom,
+    ...baseDefaults
+  } = defaults;
+
+  const variantMap: Record<ToastVariant, VariantToastDefault | undefined> = {
+    default: defaultPreset,
+    success,
+    error,
+    warning,
+    info,
+    loading,
+    custom,
+  };
+
+  const specific = variantMap[variant];
+  if (!specific) {
+    return baseDefaults;
+  }
+
+  return {
+    ...baseDefaults,
+    ...specific,
+    className: cx(baseDefaults.className, specific.className) || undefined,
+    classNames: mergeClassNames(baseDefaults.classNames, specific.classNames),
+    style:
+      baseDefaults.style || specific.style
+        ? { ...baseDefaults.style, ...specific.style }
+        : undefined,
+  };
 }
 
 export class ToastStore {
@@ -110,9 +158,21 @@ export class ToastStore {
     return EMPTY_SNAPSHOT;
   };
 
-  public add(options: ToastOptions): string {
+  public add(rawOptions: ToastOptions): string {
     const now = this.clock.now();
-    const variant: ToastVariant = options.variant ?? (options.customRender ? "custom" : "default");
+    const variant: ToastVariant =
+      rawOptions.variant ?? (rawOptions.customRender ? "custom" : "default");
+
+    const preset = resolveVariantDefaults(this.config.toastOptions, variant);
+    const options: ToastOptions = {
+      ...preset,
+      ...rawOptions,
+      variant,
+      className: cx(preset.className, rawOptions.className) || undefined,
+      classNames: mergeClassNames(preset.classNames, rawOptions.classNames),
+      style:
+        preset.style || rawOptions.style ? { ...preset.style, ...rawOptions.style } : undefined,
+    };
 
     // 1. Upsert if explicit id matches an active non-exiting toast.
     if (options.id) {
@@ -162,13 +222,28 @@ export class ToastStore {
       updatedAt: now,
       dismissible: options.dismissible ?? true,
       showProgress,
+      progressPosition: options.progressPosition,
+      progressHeight: options.progressHeight,
       pauseOnHover: options.pauseOnHover ?? true,
       pauseOnFocus: options.pauseOnFocus ?? true,
       swipeToDismiss: options.swipeToDismiss ?? true,
+      swipeDirections: options.swipeDirections,
       icon: options.icon,
+      iconAnimation: options.iconAnimation,
+      glass: options.glass,
+      radius: options.radius,
+      size: options.size,
+      animation: options.animation,
+      ambientGlow: options.ambientGlow,
+      closeButton: options.closeButton,
+      closeButtonPosition: options.closeButtonPosition,
+      showCloseOnHover: options.showCloseOnHover,
+      sound: options.sound,
+      haptic: options.haptic,
       action: options.action,
       cancel: options.cancel,
       className: options.className,
+      classNames: options.classNames,
       style: options.style,
       ariaLabel: options.ariaLabel,
       role: resolveRole(variant, options.role),
@@ -231,7 +306,6 @@ export class ToastStore {
   }
 
   public dismiss(id: string, reason: "user" | "auto" = "user"): boolean {
-    // Check queue first.
     const queueIndex = this.queue.findIndex((t) => t.id === id);
     if (queueIndex !== -1) {
       const target = this.queue[queueIndex];
@@ -458,13 +532,16 @@ export class ToastStore {
     const nextVariant = patch.variant ?? current.variant;
     const wasLoading = current.variant === "loading";
     const leftLoading = wasLoading && nextVariant !== "loading";
+    const variantPreset = leftLoading
+      ? resolveVariantDefaults(this.config.toastOptions, nextVariant)
+      : undefined;
 
     let nextDuration = current.duration;
     if (patch.duration !== undefined) {
       nextDuration = patch.duration <= 0 ? Number.POSITIVE_INFINITY : patch.duration;
     } else if (leftLoading) {
-      nextDuration =
-        this.config.defaultDuration <= 0 ? Number.POSITIVE_INFINITY : this.config.defaultDuration;
+      const targetDefault = variantPreset?.duration ?? this.config.defaultDuration;
+      nextDuration = targetDefault <= 0 ? Number.POSITIVE_INFINITY : targetDefault;
     } else if (nextVariant === "loading" && !wasLoading) {
       nextDuration = Number.POSITIVE_INFINITY;
     }
@@ -499,13 +576,39 @@ export class ToastStore {
       updatedAt: now,
       dismissible: patch.dismissible ?? current.dismissible,
       showProgress: nextShowProgress,
+      progressPosition:
+        patch.progressPosition !== undefined ? patch.progressPosition : current.progressPosition,
+      progressHeight:
+        patch.progressHeight !== undefined ? patch.progressHeight : current.progressHeight,
       pauseOnHover: patch.pauseOnHover ?? current.pauseOnHover,
       pauseOnFocus: patch.pauseOnFocus ?? current.pauseOnFocus,
       swipeToDismiss: patch.swipeToDismiss ?? current.swipeToDismiss,
+      swipeDirections:
+        patch.swipeDirections !== undefined ? patch.swipeDirections : current.swipeDirections,
       icon: patch.icon !== undefined ? patch.icon : current.icon,
+      iconAnimation:
+        patch.iconAnimation !== undefined ? patch.iconAnimation : current.iconAnimation,
+      glass: patch.glass !== undefined ? patch.glass : current.glass,
+      radius: patch.radius !== undefined ? patch.radius : current.radius,
+      size: patch.size !== undefined ? patch.size : current.size,
+      animation: patch.animation !== undefined ? patch.animation : current.animation,
+      ambientGlow: patch.ambientGlow !== undefined ? patch.ambientGlow : current.ambientGlow,
+      closeButton: patch.closeButton !== undefined ? patch.closeButton : current.closeButton,
+      closeButtonPosition:
+        patch.closeButtonPosition !== undefined
+          ? patch.closeButtonPosition
+          : current.closeButtonPosition,
+      showCloseOnHover:
+        patch.showCloseOnHover !== undefined ? patch.showCloseOnHover : current.showCloseOnHover,
+      sound: patch.sound !== undefined ? patch.sound : current.sound,
+      haptic: patch.haptic !== undefined ? patch.haptic : current.haptic,
       action: patch.action !== undefined ? patch.action : current.action,
       cancel: patch.cancel !== undefined ? patch.cancel : current.cancel,
       className: patch.className !== undefined ? patch.className : current.className,
+      classNames:
+        patch.classNames !== undefined
+          ? mergeClassNames(current.classNames, patch.classNames)
+          : current.classNames,
       style: patch.style !== undefined ? patch.style : current.style,
       ariaLabel: patch.ariaLabel !== undefined ? patch.ariaLabel : current.ariaLabel,
       role: resolveRole(nextVariant, patch.role ?? (patch.variant ? undefined : current.role)),

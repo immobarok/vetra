@@ -1,21 +1,19 @@
+import type { SwipeDirection, ToastPosition } from "../types/index.js";
+
 export const DEFAULT_EXIT_DURATION_MS = 240;
 export const SWIPE_DISMISS_THRESHOLD_PX = 84;
 export const SWIPE_VELOCITY_THRESHOLD = 0.45;
 export const SWIPE_DRAG_DAMPENING = 0.35;
 
-export type SwipeDirection = "left" | "right" | "up" | "down";
-
-export function getDefaultSwipeAxis(
-  position:
-    | "top-left"
-    | "top-center"
-    | "top-right"
-    | "bottom-left"
-    | "bottom-center"
-    | "bottom-right",
-): "x" | "y" {
-  if (position === "top-center" || position === "bottom-center") {
-    return "y";
+export function getDefaultSwipeDirections(position: ToastPosition): readonly SwipeDirection[] {
+  if (position === "top-center") {
+    return ["up"];
   }
-  return "x";
+  if (position === "bottom-center") {
+    return ["down"];
+  }
+  if (position.endsWith("left")) {
+    return ["left"];
+  }
+  return ["right"];
 }
