@@ -14,6 +14,7 @@ test.describe("Vetra Toast Playground E2E", () => {
 
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Vetra Toast Playground" })).toBeVisible();
+    await expect(page.locator("[data-vt-hero-canvas]")).toBeVisible();
 
     await page.getByRole("button", { name: "Success", exact: true }).click();
     const toastCard = page.locator('[data-vt-toast][data-vt-variant="success"]').first();

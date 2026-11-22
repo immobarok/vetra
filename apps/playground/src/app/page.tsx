@@ -14,6 +14,7 @@ import {
   type ToastTheme,
   toast,
 } from "vetra-toast";
+import { VetraHero3D } from "../components/VetraHero3D";
 
 const POSITIONS: ToastPosition[] = [
   "top-left",
@@ -177,14 +178,16 @@ export default function PlaygroundPage() {
         preventDuplicates={preventDuplicates}
       />
 
-      <main className="mx-auto max-w-6xl px-6 py-12">
-        <header className="mb-10 flex flex-col gap-4">
+      <main className="mx-auto max-w-6xl px-6 py-10">
+        <VetraHero3D isLight={isLightBackdrop} />
+
+        <header className="mb-10 flex flex-col gap-3">
           <div className="inline-flex w-fit items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-sky-400">
             <span>vetra-toast v1.0</span>
             <span>•</span>
             <span>Next.js 16 + React 19</span>
           </div>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Vetra Toast Playground</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Vetra Toast Playground</h1>
           <p
             className={`max-w-2xl text-base leading-relaxed ${
               isLightBackdrop ? "text-slate-600" : "text-slate-300"
