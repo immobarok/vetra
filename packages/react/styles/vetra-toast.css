@@ -223,8 +223,8 @@
   border-radius: var(--vt-radius);
   background-color: var(--vt-bg);
   background-image: var(--vt-bg-sheen);
-  backdrop-filter: blur(var(--vt-blur)) saturate(var(--vt-saturate));
   -webkit-backdrop-filter: blur(var(--vt-blur)) saturate(var(--vt-saturate));
+  backdrop-filter: blur(var(--vt-blur)) saturate(var(--vt-saturate));
   border: 1px solid var(--vt-border);
   box-shadow: var(--vt-shadow);
   color: var(--vt-text);
@@ -613,8 +613,8 @@
   .vt-toast {
     background-color: var(--vt-bg-solid);
     background-image: none;
-    backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .vt-toast::before {
