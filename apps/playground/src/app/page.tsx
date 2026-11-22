@@ -1,7 +1,19 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Toaster, type ToastPosition, type ToastTheme, toast } from "vetra-toast";
+import {
+  type ToastAnimationPreset,
+  type ToastCloseButtonPosition,
+  Toaster,
+  type ToastGlassPreset,
+  type ToastIconAnimationMode,
+  type ToastPosition,
+  type ToastProgressPosition,
+  type ToastRadiusPreset,
+  type ToastSize,
+  type ToastTheme,
+  toast,
+} from "vetra-toast";
 
 const POSITIONS: ToastPosition[] = [
   "top-left",
@@ -13,10 +25,36 @@ const POSITIONS: ToastPosition[] = [
 ];
 
 const THEMES: ToastTheme[] = ["dark", "light", "system"];
+const GLASS_PRESETS: ToastGlassPreset[] = ["subtle", "frosted", "crystal", "solid"];
+const RADIUS_PRESETS: ToastRadiusPreset[] = ["sm", "md", "lg", "pill"];
+const SIZE_PRESETS: ToastSize[] = ["compact", "default", "comfortable"];
+const ANIMATION_PRESETS: ToastAnimationPreset[] = [
+  "spring",
+  "slide",
+  "fade",
+  "zoom",
+  "bounce",
+  "none",
+];
+const ICON_ANIMATIONS: ToastIconAnimationMode[] = ["default", "subtle", "none"];
+const PROGRESS_POSITIONS: ToastProgressPosition[] = ["bottom", "top"];
+const CLOSE_POSITIONS: ToastCloseButtonPosition[] = ["top-right", "top-left", "floating"];
 
 export default function PlaygroundPage() {
   const [position, setPosition] = useState<ToastPosition>("top-right");
   const [theme, setTheme] = useState<ToastTheme>("dark");
+  const [glass, setGlass] = useState<ToastGlassPreset>("frosted");
+  const [radius, setRadius] = useState<ToastRadiusPreset>("lg");
+  const [size, setSize] = useState<ToastSize>("default");
+  const [animation, setAnimation] = useState<ToastAnimationPreset>("spring");
+  const [iconAnimation, setIconAnimation] = useState<ToastIconAnimationMode>("default");
+  const [progressPosition, setProgressPosition] = useState<ToastProgressPosition>("bottom");
+  const [closeButtonPosition, setCloseButtonPosition] =
+    useState<ToastCloseButtonPosition>("top-right");
+  const [showCloseOnHover, setShowCloseOnHover] = useState<boolean>(false);
+  const [ambientGlow, setAmbientGlow] = useState<boolean>(true);
+  const [sound, setSound] = useState<boolean>(false);
+  const [haptic, setHaptic] = useState<boolean>(false);
   const [duration, setDuration] = useState<number>(4000);
   const [visibleToasts, setVisibleToasts] = useState<number>(4);
   const [expand, setExpand] = useState<boolean>(true);
@@ -120,6 +158,17 @@ export default function PlaygroundPage() {
       <Toaster
         position={position}
         theme={theme}
+        glass={glass}
+        radius={radius}
+        size={size}
+        ambientGlow={ambientGlow}
+        animation={animation}
+        iconAnimation={iconAnimation}
+        progressPosition={progressPosition}
+        closeButtonPosition={closeButtonPosition}
+        showCloseOnHover={showCloseOnHover}
+        sound={sound}
+        haptic={haptic}
         duration={duration}
         visibleToasts={visibleToasts}
         expand={expand}
@@ -128,8 +177,8 @@ export default function PlaygroundPage() {
         preventDuplicates={preventDuplicates}
       />
 
-      <main className="mx-auto max-w-5xl px-6 py-14">
-        <header className="mb-12 flex flex-col gap-4">
+      <main className="mx-auto max-w-6xl px-6 py-12">
+        <header className="mb-10 flex flex-col gap-4">
           <div className="inline-flex w-fit items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-sky-400">
             <span>vetra-toast v1.0</span>
             <span>•</span>
@@ -142,7 +191,9 @@ export default function PlaygroundPage() {
             }`}
           >
             Frosted glassmorphism toast notifications crafted for modern React and Next.js
-            applications. Trigger variants, inspect live stacking, hover or focus to pause, press{" "}
+            applications. Press{" "}
+            <kbd className="rounded border border-current/25 px-1.5 py-0.5 text-xs">Alt+T</kbd> to
+            focus notifications,{" "}
             <kbd className="rounded border border-current/25 px-1.5 py-0.5 text-xs">Esc</kbd> or
             swipe cards to dismiss.
           </p>
@@ -152,7 +203,7 @@ export default function PlaygroundPage() {
           {/* Trigger Controls */}
           <section
             aria-label="Notification triggers"
-            className={`rounded-3xl border p-6 backdrop-blur-xl lg:col-span-7 ${
+            className={`rounded-3xl border p-6 backdrop-blur-xl lg:col-span-6 ${
               isLightBackdrop
                 ? "border-slate-900/10 bg-white/60 shadow-xl shadow-slate-900/5"
                 : "border-white/10 bg-white/[0.04] shadow-2xl shadow-black/40"
@@ -199,7 +250,7 @@ export default function PlaygroundPage() {
                 type="button"
                 onClick={() =>
                   toast.info("New update available!", {
-                    description: "Vetra Toast 1.0 ships native CSS glass tokens.",
+                    description: "Vetra Toast 1.0 ships bespoke animated glass icons.",
                   })
                 }
                 className="rounded-xl border border-sky-400/30 bg-sky-500/15 px-4 py-2.5 text-sm font-semibold text-sky-400 transition hover:bg-sky-500/25"
@@ -299,55 +350,214 @@ export default function PlaygroundPage() {
           {/* Configuration Panel */}
           <section
             aria-label="Toaster configuration"
-            className={`rounded-3xl border p-6 backdrop-blur-xl lg:col-span-5 ${
+            className={`rounded-3xl border p-6 backdrop-blur-xl lg:col-span-6 ${
               isLightBackdrop
                 ? "border-slate-900/10 bg-white/60 shadow-xl shadow-slate-900/5"
                 : "border-white/10 bg-white/[0.04] shadow-2xl shadow-black/40"
             }`}
           >
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider opacity-70">
-              Position
-            </h2>
-            <div className="mb-6 grid grid-cols-3 gap-2">
-              {POSITIONS.map((pos) => (
-                <button
-                  key={pos}
-                  type="button"
-                  onClick={() => setPosition(pos)}
-                  aria-pressed={position === pos}
-                  className={`rounded-xl border px-2.5 py-2 text-xs font-medium transition ${
-                    position === pos
-                      ? "border-sky-400 bg-sky-500/20 text-sky-400"
-                      : "border-current/15 bg-current/5 hover:bg-current/10"
-                  }`}
-                >
-                  {pos}
-                </button>
-              ))}
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <h2 className="mb-2.5 text-xs font-semibold uppercase tracking-wider opacity-70">
+                  Position
+                </h2>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {POSITIONS.map((pos) => (
+                    <button
+                      key={pos}
+                      type="button"
+                      onClick={() => setPosition(pos)}
+                      aria-pressed={position === pos}
+                      className={`rounded-lg border px-2 py-1.5 text-xs font-medium transition ${
+                        position === pos
+                          ? "border-sky-400 bg-sky-500/20 text-sky-400"
+                          : "border-current/15 bg-current/5 hover:bg-current/10"
+                      }`}
+                    >
+                      {pos}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-70">
+                    Theme
+                  </h2>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {THEMES.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setTheme(item)}
+                        aria-pressed={theme === item}
+                        className={`rounded-lg border px-2 py-1.5 text-xs font-semibold capitalize transition ${
+                          theme === item
+                            ? "border-sky-400 bg-sky-500/20 text-sky-400"
+                            : "border-current/15 bg-current/5 hover:bg-current/10"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-70">
+                    Glass Style
+                  </h2>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {GLASS_PRESETS.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setGlass(item)}
+                        aria-pressed={glass === item}
+                        className={`rounded-lg border px-2 py-1.5 text-xs font-semibold capitalize transition ${
+                          glass === item
+                            ? "border-sky-400 bg-sky-500/20 text-sky-400"
+                            : "border-current/15 bg-current/5 hover:bg-current/10"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-70">
+                  Entrance Animation
+                </h2>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {ANIMATION_PRESETS.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setAnimation(item)}
+                      aria-pressed={animation === item}
+                      className={`rounded-lg border px-2 py-1.5 text-xs font-semibold capitalize transition ${
+                        animation === item
+                          ? "border-sky-400 bg-sky-500/20 text-sky-400"
+                          : "border-current/15 bg-current/5 hover:bg-current/10"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-70">
+                    Radius &amp; Size
+                  </h2>
+                  <div className="mb-1.5 grid grid-cols-4 gap-1.5">
+                    {RADIUS_PRESETS.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setRadius(item)}
+                        aria-pressed={radius === item}
+                        className={`rounded-lg border px-2 py-1 text-xs font-semibold uppercase transition ${
+                          radius === item
+                            ? "border-sky-400 bg-sky-500/20 text-sky-400"
+                            : "border-current/15 bg-current/5 hover:bg-current/10"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {SIZE_PRESETS.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setSize(item)}
+                        aria-pressed={size === item}
+                        className={`rounded-lg border px-2 py-1 text-xs font-semibold capitalize transition ${
+                          size === item
+                            ? "border-sky-400 bg-sky-500/20 text-sky-400"
+                            : "border-current/15 bg-current/5 hover:bg-current/10"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-70">
+                  Icon Motion &amp; Progress
+                </h2>
+                <div className="mb-1.5 grid grid-cols-3 gap-1.5">
+                  {ICON_ANIMATIONS.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setIconAnimation(item)}
+                      aria-pressed={iconAnimation === item}
+                      className={`rounded-lg border px-2 py-1 text-xs font-semibold capitalize transition ${
+                        iconAnimation === item
+                          ? "border-sky-400 bg-sky-500/20 text-sky-400"
+                          : "border-current/15 bg-current/5 hover:bg-current/10"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {PROGRESS_POSITIONS.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setProgressPosition(item)}
+                      aria-pressed={progressPosition === item}
+                      className={`rounded-lg border px-2 py-1 text-xs font-semibold capitalize transition ${
+                        progressPosition === item
+                          ? "border-sky-400 bg-sky-500/20 text-sky-400"
+                          : "border-current/15 bg-current/5 hover:bg-current/10"
+                      }`}
+                    >
+                      Bar: {item}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-70">
+                  Close Button Position
+                </h2>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {CLOSE_POSITIONS.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setCloseButtonPosition(item)}
+                      aria-pressed={closeButtonPosition === item}
+                      className={`rounded-lg border px-2 py-1.5 text-xs font-semibold transition ${
+                        closeButtonPosition === item
+                          ? "border-sky-400 bg-sky-500/20 text-sky-400"
+                          : "border-current/15 bg-current/5 hover:bg-current/10"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider opacity-70">
-              Theme
-            </h2>
-            <div className="mb-6 grid grid-cols-3 gap-2">
-              {THEMES.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setTheme(item)}
-                  aria-pressed={theme === item}
-                  className={`rounded-xl border px-3 py-2 text-xs font-semibold capitalize transition ${
-                    theme === item
-                      ? "border-sky-400 bg-sky-500/20 text-sky-400"
-                      : "border-current/15 bg-current/5 hover:bg-current/10"
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-
-            <div className="mb-5 space-y-4">
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <label className="block text-xs font-semibold uppercase tracking-wider opacity-75">
                 Duration: {duration}ms
                 <input
@@ -357,7 +567,7 @@ export default function PlaygroundPage() {
                   step={500}
                   value={duration}
                   onChange={(e) => setDuration(Number(e.target.value))}
-                  className="mt-2 w-full accent-sky-400"
+                  className="mt-1.5 w-full accent-sky-400"
                 />
               </label>
 
@@ -370,46 +580,82 @@ export default function PlaygroundPage() {
                   step={1}
                   value={visibleToasts}
                   onChange={(e) => setVisibleToasts(Number(e.target.value))}
-                  className="mt-2 w-full accent-sky-400"
+                  className="mt-1.5 w-full accent-sky-400"
                 />
               </label>
             </div>
 
-            <div className="space-y-2.5 text-sm">
-              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-current/10 bg-current/[0.03] px-3.5 py-2.5">
+            <div className="mt-4 grid grid-cols-2 gap-2 text-xs font-medium">
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-current/10 bg-current/[0.03] px-3 py-2">
                 <span>Expand Stack</span>
                 <input
                   type="checkbox"
                   checked={expand}
                   onChange={(e) => setExpand(e.target.checked)}
-                  className="h-4 w-4 accent-sky-400"
+                  className="h-3.5 w-3.5 accent-sky-400"
                 />
               </label>
-              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-current/10 bg-current/[0.03] px-3.5 py-2.5">
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-current/10 bg-current/[0.03] px-3 py-2">
                 <span>Rich Tinted Glass</span>
                 <input
                   type="checkbox"
                   checked={richColors}
                   onChange={(e) => setRichColors(e.target.checked)}
-                  className="h-4 w-4 accent-sky-400"
+                  className="h-3.5 w-3.5 accent-sky-400"
                 />
               </label>
-              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-current/10 bg-current/[0.03] px-3.5 py-2.5">
-                <span>Progress Indicator</span>
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-current/10 bg-current/[0.03] px-3 py-2">
+                <span>Ambient Glow</span>
+                <input
+                  type="checkbox"
+                  checked={ambientGlow}
+                  onChange={(e) => setAmbientGlow(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-sky-400"
+                />
+              </label>
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-current/10 bg-current/[0.03] px-3 py-2">
+                <span>Progress Bar</span>
                 <input
                   type="checkbox"
                   checked={showProgress}
                   onChange={(e) => setShowProgress(e.target.checked)}
-                  className="h-4 w-4 accent-sky-400"
+                  className="h-3.5 w-3.5 accent-sky-400"
                 />
               </label>
-              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-current/10 bg-current/[0.03] px-3.5 py-2.5">
-                <span>Prevent Duplicates Globally</span>
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-current/10 bg-current/[0.03] px-3 py-2">
+                <span>Close on Hover</span>
+                <input
+                  type="checkbox"
+                  checked={showCloseOnHover}
+                  onChange={(e) => setShowCloseOnHover(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-sky-400"
+                />
+              </label>
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-current/10 bg-current/[0.03] px-3 py-2">
+                <span>Dedupe Globally</span>
                 <input
                   type="checkbox"
                   checked={preventDuplicates}
                   onChange={(e) => setPreventDuplicates(e.target.checked)}
-                  className="h-4 w-4 accent-sky-400"
+                  className="h-3.5 w-3.5 accent-sky-400"
+                />
+              </label>
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-current/10 bg-current/[0.03] px-3 py-2">
+                <span>Chime Sound</span>
+                <input
+                  type="checkbox"
+                  checked={sound}
+                  onChange={(e) => setSound(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-sky-400"
+                />
+              </label>
+              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-current/10 bg-current/[0.03] px-3 py-2">
+                <span>Mobile Haptic</span>
+                <input
+                  type="checkbox"
+                  checked={haptic}
+                  onChange={(e) => setHaptic(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-sky-400"
                 />
               </label>
             </div>

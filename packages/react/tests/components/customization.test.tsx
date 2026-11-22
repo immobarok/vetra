@@ -95,7 +95,9 @@ describe("Toaster advanced customization options", () => {
     expect(document.querySelector(".custom-desc")).toBeInTheDocument();
     expect(document.querySelector(".custom-icon")).toBeInTheDocument();
     expect(document.querySelector(".custom-action")).toBeInTheDocument();
-    expect(document.querySelector(".custom-close.vt-close-floating.vt-close-hover-only")).toBeInTheDocument();
+    expect(
+      document.querySelector(".custom-close.vt-close-floating.vt-close-hover-only"),
+    ).toBeInTheDocument();
     expect(document.querySelector(".custom-progress")).toBeInTheDocument();
     expect(screen.getByTestId("global-info-icon")).toBeInTheDocument();
     expect(screen.getByTestId("global-close-icon")).toBeInTheDocument();

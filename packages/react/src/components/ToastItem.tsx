@@ -110,7 +110,8 @@ export const ToastItem = memo(function ToastItem({
   const canHoverPause = pauseOnHoverDefault && toast.pauseOnHover;
   const canFocusPause = pauseOnFocusDefault && toast.pauseOnFocus;
   const canSwipe = swipeToDismissDefault && toast.swipeToDismiss && toast.dismissible;
-  const shouldShowProgress = showProgressDefault && toast.showProgress && toast.status !== "exiting";
+  const shouldShowProgress =
+    showProgressDefault && toast.showProgress && toast.status !== "exiting";
   const shouldShowClose = (toast.closeButton ?? showCloseButton) && toast.dismissible;
 
   const effectiveGlass = toast.glass ?? glassDefault;

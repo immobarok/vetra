@@ -120,16 +120,35 @@ toast.custom(({ dismiss }) => (
 | :--- | :--- | :--- | :--- |
 | `position` | `"top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right"` | `"top-right"` | Default screen anchor |
 | `theme` | `"dark" \| "light" \| "system"` | `"dark"` | Glassmorphism theme mode |
+| `glass` | `"subtle" \| "frosted" \| "crystal" \| "solid"` | `"frosted"` | Glass blur & surface intensity preset |
+| `radius` | `"sm" \| "md" \| "lg" \| "pill"` | `"lg"` | Corner radius preset |
+| `size` | `"compact" \| "default" \| "comfortable"` | `"default"` | Spacing & typography density |
+| `ambientGlow` | `boolean` | `true` | Toggle semantic corner aura glow |
+| `themeTokens` | `VetraThemeTokens` | — | Override `--vt-*` CSS tokens inline via props |
+| `animation` | `"spring" \| "slide" \| "fade" \| "zoom" \| "bounce" \| "none"` | `"spring"` | Entrance & exit animation style |
+| `iconAnimation` | `"default" \| "subtle" \| "none" \| boolean` | `"default"` | Control animated SVG icon motion |
 | `duration` | `number` | `4000` | Default auto-dismiss duration (ms) |
 | `visibleToasts` | `number` | `4` | Max simultaneous visible toasts (overflow queues FIFO) |
 | `expand` | `boolean` | `true` | Expanded list vs stacked depth mode (expands on hover/focus) |
 | `pauseOnHover` | `boolean` | `true` | Pause auto-dismiss while hovering a toast |
 | `pauseOnFocus` | `boolean` | `true` | Pause auto-dismiss while focus is inside a toast |
 | `swipeToDismiss` | `boolean` | `true` | Pointer/touch swipe gesture to dismiss |
-| `showProgress` | `boolean` | `true` | Render synchronized bottom progress bar |
+| `swipeDirections` | `SwipeDirection[]` | Position-based | Override allowed swipe directions (`"left" \| "right" \| "up" \| "down"`) |
+| `showProgress` | `boolean` | `true` | Render synchronized progress bar |
+| `progressPosition` | `"bottom" \| "top"` | `"bottom"` | Progress bar edge placement |
+| `progressHeight` | `number` | `3` | Progress bar thickness (px) |
 | `closeButton` | `boolean` | `true` | Render accessible close button |
+| `closeButtonPosition` | `"top-right" \| "top-left" \| "floating"` | `"top-right"` | Close button placement |
+| `showCloseOnHover` | `boolean` | `false` | Fade in close button on hover or keyboard focus |
 | `preventDuplicates` | `boolean` | `false` | Deduplicate matching toasts and increment badge counter |
 | `richColors` | `boolean` | `false` | Apply subtle semantic tint to glass surface and border |
+| `icons` | `ToastIcons` | — | Global custom icons for `success`, `error`, `warning`, `info`, `loading`, and `close` |
+| `classNames` | `ToastClassNames` | — | Granular slot class names (`toast`, `title`, `description`, `icon`, `actionButton`, `closeButton`, `progress`, etc.) |
+| `hotkey` | `string[]` | `["altKey", "KeyT"]` | Global keyboard shortcut to focus notifications |
+| `sound` | `boolean` | `false` | Optional subtle synthesized Web Audio chime |
+| `haptic` | `boolean` | `false` | Optional mobile `navigator.vibrate` pulse |
+| `onToastShow` | `(toast: ToastRecord) => void` | — | Callback fired whenever a toast becomes visible |
+| `toastOptions` | `ToastDefaultOptions` | — | Global & per-variant default options (e.g., `error: { duration: 6000 }`) |
 | `gap` | `number` | `12` | Gap between expanded toasts (px) |
 | `offset` | `number \| string` | `20` | Distance from viewport edge |
 | `portalContainer` | `HTMLElement \| null` | `document.body` | Custom React portal mount target |

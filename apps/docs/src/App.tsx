@@ -224,13 +224,22 @@ export function App() {
               ))}
             </div>
             <pre className="docs-code">
-              {`:root {
-  --vt-blur: 24px;
-  --vt-radius: 20px;
-  --vt-width: 390px;
-  --vt-success: #10b981;
-  --vt-error: #f43f5e;
-}`}
+              {`<Toaster
+  theme="dark"
+  glass="crystal"
+  radius="pill"
+  size="default"
+  animation="bounce"
+  iconAnimation="default"
+  progressPosition="top"
+  closeButtonPosition="floating"
+  showCloseOnHover
+  themeTokens={{ blur: 28, success: "#10b981" }}
+  toastOptions={{
+    success: { duration: 2500 },
+    error: { duration: 6000 },
+  }}
+/>`}
             </pre>
           </article>
         )}

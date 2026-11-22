@@ -27,6 +27,7 @@ export type {
   ToastClassNames,
   ToastCloseButtonPosition,
   ToastDefaultOptions,
+  ToasterProps,
   ToastGlassPreset,
   ToastIconAnimation,
   ToastIconAnimationMode,
@@ -47,7 +48,6 @@ export type {
   ToastTheme,
   ToastUpdateOptions,
   ToastVariant,
-  ToasterProps,
   VariantToastDefault,
   VetraThemeTokens,
 } from "./types/index.js";

@@ -93,10 +93,34 @@ export function ToastIcon({
               pathLength={100}
               className="vt-success-check"
             />
-            <circle cx="4.2" cy="4.8" r="1.05" fill="currentColor" className="vt-spark vt-spark-1" />
-            <circle cx="19.8" cy="4.8" r="0.95" fill="currentColor" className="vt-spark vt-spark-2" />
-            <circle cx="20.2" cy="18.8" r="0.9" fill="currentColor" className="vt-spark vt-spark-3" />
-            <circle cx="4.2" cy="18.8" r="0.85" fill="currentColor" className="vt-spark vt-spark-4" />
+            <circle
+              cx="4.2"
+              cy="4.8"
+              r="1.05"
+              fill="currentColor"
+              className="vt-spark vt-spark-1"
+            />
+            <circle
+              cx="19.8"
+              cy="4.8"
+              r="0.95"
+              fill="currentColor"
+              className="vt-spark vt-spark-2"
+            />
+            <circle
+              cx="20.2"
+              cy="18.8"
+              r="0.9"
+              fill="currentColor"
+              className="vt-spark vt-spark-3"
+            />
+            <circle
+              cx="4.2"
+              cy="18.8"
+              r="0.85"
+              fill="currentColor"
+              className="vt-spark vt-spark-4"
+            />
           </svg>
         )}
 

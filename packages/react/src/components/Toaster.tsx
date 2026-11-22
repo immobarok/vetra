@@ -5,7 +5,7 @@ import { defaultToastStore, type ToastStore } from "../core/store.js";
 import { useMounted } from "../hooks/use-mounted.js";
 import { useResolvedTheme } from "../hooks/use-system-theme.js";
 import { useToasts } from "../hooks/use-toasts.js";
-import type { ToastPosition, ToastRecord, ToasterProps } from "../types/index.js";
+import type { ToasterProps, ToastPosition, ToastRecord } from "../types/index.js";
 import { isBrowser } from "../utils/dom.js";
 import { playToastSound, triggerToastHaptic } from "../utils/feedback.js";
 import { cx, tokensToCssVars } from "../utils/merge.js";
