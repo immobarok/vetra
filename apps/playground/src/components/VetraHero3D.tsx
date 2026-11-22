@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 interface Particle {
   // Target 3D coordinates relative to canvas center
@@ -152,8 +152,8 @@ function sampleVetraParticles(width: number, height: number, reducedMotion: bool
         vz: 0,
         baseSize: width < 640 ? 1.55 + Math.random() * 1.0 : 1.75 + Math.random() * 1.25,
         colorIndex,
-        // Staggered wave across V -> E -> T -> R -> A
-        delay: reducedMotion ? 0 : normX * 520 + Math.random() * 240,
+        // Slow, staggered cinematic wave across V -> E -> T -> R -> A
+        delay: reducedMotion ? 0 : normX * 920 + Math.random() * 460,
         phase: Math.random() * Math.PI * 2,
         energy: 0,
       });
@@ -170,7 +170,6 @@ export function VetraHero3D({ isLight }: VetraHero3DProps) {
   const shockwavesRef = useRef<Shockwave[]>([]);
   const startTimeRef = useRef<number>(0);
   const isLightRef = useRef<boolean>(isLight);
-  const [assembled, setAssembled] = useState<boolean>(false);
 
   const pointerRef = useRef<{
     x: number;
@@ -195,17 +194,6 @@ export function VetraHero3D({ isLight }: VetraHero3DProps) {
     isLightRef.current = isLight;
   }, [isLight]);
 
-  const replayAssembly = useCallback(() => {
-    const { width, height } = sizeRef.current;
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    particlesRef.current = sampleVetraParticles(width, height, reduced);
-    shockwavesRef.current = [];
-    startTimeRef.current = performance.now();
-    setAssembled(reduced);
-  }, []);
-
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
@@ -218,7 +206,7 @@ export function VetraHero3D({ isLight }: VetraHero3DProps) {
     const rebuild = () => {
       const rect = container.getBoundingClientRect();
       const width = Math.max(320, Math.floor(rect.width));
-      const height = width < 640 ? 180 : 270;
+      const height = width < 640 ? 170 : 250;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       sizeRef.current = { width, height };
@@ -229,7 +217,6 @@ export function VetraHero3D({ isLight }: VetraHero3DProps) {
 
       particlesRef.current = sampleVetraParticles(width, height, reducedMotion);
       startTimeRef.current = performance.now();
-      setAssembled(reducedMotion);
     };
 
     rebuild();
@@ -240,7 +227,6 @@ export function VetraHero3D({ isLight }: VetraHero3DProps) {
     observer.observe(container);
 
     let rafId = 0;
-    let markedAssembled = reducedMotion;
 
     const renderFrame = (now: number) => {
       const ctx = canvas.getContext("2d");
@@ -251,12 +237,7 @@ export function VetraHero3D({ isLight }: VetraHero3DProps) {
       const { width, height } = sizeRef.current;
       const dpr = canvas.width / Math.max(1, width);
       const elapsed = now - startTimeRef.current;
-      const isReady = reducedMotion || elapsed > 1650;
-
-      if (isReady && !markedAssembled) {
-        markedAssembled = true;
-        setAssembled(true);
-      }
+      const isReady = reducedMotion || elapsed > 2600;
 
       ctx.save();
       ctx.scale(dpr, dpr);
@@ -265,16 +246,12 @@ export function VetraHero3D({ isLight }: VetraHero3DProps) {
       const pointer = pointerRef.current;
       const rot = rotationRef.current;
 
-      // Smooth 3D tilt following cursor on hover, gentle floating tilt when idle.
-      const targetRotY = pointer.active
-        ? pointer.normX * 0.34
-        : Math.sin(now * 0.00055) * (reducedMotion ? 0 : 0.07);
-      const targetRotX = pointer.active
-        ? -pointer.normY * 0.24
-        : Math.cos(now * 0.00042) * (reducedMotion ? 0 : 0.045);
+      // Smooth 3D tilt only while hovering; completely still and stable when idle.
+      const targetRotY = pointer.active ? pointer.normX * 0.28 : 0;
+      const targetRotX = pointer.active ? -pointer.normY * 0.2 : 0;
 
-      rot.ry += (targetRotY - rot.ry) * 0.085;
-      rot.rx += (targetRotX - rot.rx) * 0.085;
+      rot.ry += (targetRotY - rot.ry) * 0.055;
+      rot.rx += (targetRotX - rot.rx) * 0.055;
 
       const cosY = Math.cos(rot.ry);
       const sinY = Math.sin(rot.ry);
@@ -331,23 +308,27 @@ export function VetraHero3D({ isLight }: VetraHero3DProps) {
         if (!p) continue;
 
         if (elapsed >= p.delay) {
-          // Ambient gentle 3D wave breath once assembled.
-          const breathZ =
-            isReady && !reducedMotion ? Math.sin(now * 0.0022 + p.phase + p.tx * 0.015) * 4.5 : 0;
+          // Delicate per-particle micro-orbit so tiny dots stay organically alive
+          // while the overall VETRA word stays rock-solid still.
+          const microActive = isReady && !reducedMotion;
+          const t = now * 0.0014;
+          const driftX = microActive ? Math.cos(t + p.phase * 1.7) * 1.15 : 0;
+          const driftY = microActive ? Math.sin(t * 1.15 + p.phase * 2.3) * 1.15 : 0;
+          const driftZ = microActive ? Math.sin(t * 0.85 + p.phase) * 2.4 : 0;
 
-          // Spring pull toward 3D VETRA letterform target.
-          const springK = isReady ? 0.095 : 0.068;
-          const damping = isReady ? 0.8 : 0.83;
+          // Silky, slow, critically-damped glide into exact stable 3D coordinates.
+          const springK = isReady ? 0.055 : 0.026;
+          const damping = isReady ? 0.84 : 0.875;
 
-          const dxT = p.tx - p.x;
-          const dyT = p.ty - p.y;
-          const dzT = p.tz + breathZ - p.z;
+          const dxT = p.tx + driftX - p.x;
+          const dyT = p.ty + driftY - p.y;
+          const dzT = p.tz + driftZ - p.z;
 
           p.vx = (p.vx + dxT * springK) * damping;
           p.vy = (p.vy + dyT * springK) * damping;
           p.vz = (p.vz + dzT * springK) * damping;
 
-          // Mind-blowing interactive hover vortex + 3D Z-lift repulsion once assembled!
+          // Smooth interactive hover vortex + 3D Z-lift repulsion once assembled.
           if (isReady && pointer.active && !reducedMotion) {
             const dxM = p.x - pointer.x;
             const dyM = p.y - pointer.y;
@@ -356,15 +337,15 @@ export function VetraHero3D({ isLight }: VetraHero3DProps) {
             if (distSq < hoverRadius * hoverRadius && distSq > 0.01) {
               const dist = Math.sqrt(distSq);
               const falloff = 1 - dist / hoverRadius;
-              const force = falloff * falloff * (13 + Math.min(pointer.speed * 0.35, 10));
+              const force = falloff * falloff * (9.5 + Math.min(pointer.speed * 0.25, 7));
               const nx = dxM / dist;
               const ny = dyM / dist;
 
-              // Radial repulsion + tangential orbital swirl + forward 3D Z-pop!
-              p.vx += nx * force - ny * force * 0.55;
-              p.vy += ny * force + nx * force * 0.55;
-              p.vz -= falloff * 24;
-              p.energy = Math.min(1, p.energy + falloff * 0.45);
+              // Radial repulsion + tangential orbital swirl + forward 3D Z-pop.
+              p.vx += nx * force - ny * force * 0.5;
+              p.vy += ny * force + nx * force * 0.5;
+              p.vz -= falloff * 18;
+              p.energy = Math.min(1, p.energy + falloff * 0.38);
             }
           }
 
@@ -406,8 +387,13 @@ export function VetraHero3D({ isLight }: VetraHero3DProps) {
         const scale = FOV / depth;
         const sx = halfW + x1 * scale;
         const sy = halfH + y2 * scale;
-        const radius = Math.max(0.7, p.baseSize * scale * (1 + p.energy * 0.75));
-        const depthAlpha = Math.max(0.28, Math.min(1, 0.58 + (scale - 0.82) * 1.4));
+        const twinkle =
+          isReady && !reducedMotion ? 0.86 + 0.24 * Math.sin(now * 0.0028 + p.phase * 3.1) : 1;
+        const radius = Math.max(
+          0.7,
+          p.baseSize * scale * (0.94 + 0.1 * twinkle) * (1 + p.energy * 0.75),
+        );
+        const depthAlpha = Math.max(0.28, Math.min(1, (0.58 + (scale - 0.82) * 1.4) * twinkle));
 
         // Draw luminous dot particle.
         ctx.beginPath();
@@ -513,44 +499,21 @@ export function VetraHero3D({ isLight }: VetraHero3DProps) {
   };
 
   return (
+    /* biome-ignore lint/a11y/useKeyWithClickEvents: Decorative 3D canvas responds to hover vortex and click shockwave. */
+    /* biome-ignore lint/a11y/noStaticElementInteractions: Decorative 3D canvas responds to hover vortex and click shockwave. */
     <div
-      className={`relative mb-8 overflow-hidden rounded-3xl border backdrop-blur-xl transition-colors ${
-        isLight
-          ? "border-slate-900/10 bg-white/45 shadow-xl shadow-slate-900/5"
-          : "border-white/10 bg-white/[0.03] shadow-2xl shadow-black/40"
-      }`}
+      ref={containerRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      onClick={handleClick}
+      className="relative mb-2 w-full cursor-crosshair select-none"
     >
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: Interactive 3D decorative particle canvas with accessible replay button below. */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: Decorative 3D canvas responds to hover swirl and click shockwave. */}
-      <div
-        ref={containerRef}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        onClick={handleClick}
-        className="relative w-full cursor-crosshair select-none"
-      >
-        <canvas
-          ref={canvasRef}
-          aria-label="Interactive 3D particle VETRA typography"
-          data-vt-hero-canvas=""
-          className="block w-full"
-        />
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-5 bottom-3 flex items-center justify-between text-[11px] font-medium opacity-75">
-        <span>
-          {assembled
-            ? "Hover across VETRA for 3D vortex + click for shockwave"
-            : "Assembling 3D particles..."}
-        </span>
-        <button
-          type="button"
-          onClick={replayAssembly}
-          className="pointer-events-auto rounded-full border border-current/20 bg-current/5 px-3 py-1 text-[11px] font-semibold backdrop-blur-md transition hover:bg-current/15"
-        >
-          Replay 3D Intro
-        </button>
-      </div>
+      <canvas
+        ref={canvasRef}
+        aria-label="Interactive 3D particle VETRA typography"
+        data-vt-hero-canvas=""
+        className="block w-full"
+      />
     </div>
   );
 }

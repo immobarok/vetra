@@ -178,28 +178,39 @@ export default function PlaygroundPage() {
         preventDuplicates={preventDuplicates}
       />
 
-      <main className="mx-auto max-w-6xl px-6 py-10">
+      <main className="mx-auto max-w-6xl px-6 py-8">
         <VetraHero3D isLight={isLightBackdrop} />
 
-        <header className="mb-10 flex flex-col gap-3">
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-sky-400">
-            <span>vetra-toast v1.0</span>
-            <span>•</span>
-            <span>Next.js 16 + React 19</span>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Vetra Toast Playground</h1>
+        <header className="mb-10 flex flex-col items-center text-center">
+          <h1 className="text-lg font-semibold tracking-tight sm:text-xl">
+            Vetra Toast Playground
+          </h1>
           <p
-            className={`max-w-2xl text-base leading-relaxed ${
-              isLightBackdrop ? "text-slate-600" : "text-slate-300"
+            className={`mt-1.5 max-w-lg text-sm ${
+              isLightBackdrop ? "text-slate-600" : "text-slate-400"
             }`}
           >
-            Frosted glassmorphism toast notifications crafted for modern React and Next.js
-            applications. Press{" "}
-            <kbd className="rounded border border-current/25 px-1.5 py-0.5 text-xs">Alt+T</kbd> to
-            focus notifications,{" "}
-            <kbd className="rounded border border-current/25 px-1.5 py-0.5 text-xs">Esc</kbd> or
-            swipe cards to dismiss.
+            Glassmorphism notifications for React &amp; Next.js
           </p>
+          <div
+            className={`mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs ${
+              isLightBackdrop ? "text-slate-500" : "text-slate-400"
+            }`}
+          >
+            <span className="font-medium text-sky-400">v1.0</span>
+            <span aria-hidden="true">•</span>
+            <span>
+              <kbd className="rounded border border-current/20 px-1.5 py-0.5 text-[11px]">
+                Alt+T
+              </kbd>{" "}
+              focus
+            </span>
+            <span aria-hidden="true">•</span>
+            <span>
+              <kbd className="rounded border border-current/20 px-1.5 py-0.5 text-[11px]">Esc</kbd>{" "}
+              or swipe to dismiss
+            </span>
+          </div>
         </header>
 
         <div className="grid gap-6 lg:grid-cols-12">
