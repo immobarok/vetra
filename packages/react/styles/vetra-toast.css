@@ -218,11 +218,13 @@
 .vt-toast {
   --vt-accent: var(--vt-default);
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   width: 100%;
   border-radius: var(--vt-radius);
   background-color: var(--vt-bg);
   background-image: var(--vt-bg-sheen);
+  background-clip: padding-box;
   -webkit-backdrop-filter: blur(var(--vt-blur)) saturate(var(--vt-saturate));
   backdrop-filter: blur(var(--vt-blur)) saturate(var(--vt-saturate));
   border: 1px solid var(--vt-border);
@@ -247,6 +249,7 @@
   content: "";
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   pointer-events: none;
   background: radial-gradient(
     220px circle at 18px 18px,
@@ -261,8 +264,8 @@
   content: "";
   position: absolute;
   top: 0;
-  left: 16px;
-  right: 16px;
+  left: var(--vt-sheen-inset, 18px);
+  right: var(--vt-sheen-inset, 18px);
   height: 1px;
   pointer-events: none;
   background: linear-gradient(
@@ -346,15 +349,19 @@
 
 .vt-toast[data-vt-radius="sm"] {
   border-radius: 10px;
+  --vt-sheen-inset: 12px;
 }
 .vt-toast[data-vt-radius="md"] {
   border-radius: 14px;
+  --vt-sheen-inset: 16px;
 }
 .vt-toast[data-vt-radius="lg"] {
   border-radius: var(--vt-radius);
+  --vt-sheen-inset: 18px;
 }
 .vt-toast[data-vt-radius="pill"] {
   border-radius: 28px;
+  --vt-sheen-inset: 28px;
 }
 
 .vt-toast[data-vt-size="compact"] {
@@ -1265,6 +1272,18 @@
 
 .vt-progress-track[data-vt-progress-position="top"] {
   top: 0;
+  bottom: auto;
+}
+
+.vt-toast.vt-toast-floating-close .vt-progress-track {
+  left: var(--vt-sheen-inset, 14px);
+  right: var(--vt-sheen-inset, 14px);
+  bottom: 2px;
+  border-radius: 999px;
+}
+
+.vt-toast.vt-toast-floating-close .vt-progress-track[data-vt-progress-position="top"] {
+  top: 2px;
   bottom: auto;
 }
 

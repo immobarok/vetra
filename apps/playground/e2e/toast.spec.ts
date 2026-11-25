@@ -25,6 +25,13 @@ test.describe("Vetra Toast Playground E2E", () => {
     const backdropFilter = await toastCard.evaluate((el) => getComputedStyle(el).backdropFilter);
     expect(backdropFilter).toContain("blur(");
 
+    // Confirm ambient ::before aura matches toast border-radius (no rectangular corner bleed).
+    const { toastRadius, beforeRadius } = await toastCard.evaluate((el) => ({
+      toastRadius: getComputedStyle(el).borderRadius,
+      beforeRadius: getComputedStyle(el, "::before").borderRadius,
+    }));
+    expect(beforeRadius).toBe(toastRadius);
+
     // Confirm bespoke animated SVG icon renders with active CSS animation choreography.
     const iconAnimation = await toastCard
       .locator(".vt-success-check")
