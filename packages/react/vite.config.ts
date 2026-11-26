@@ -1,9 +1,20 @@
-import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 const rootDir = import.meta.dirname;
+
+function minifyCss(css: string): string {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s*([{}:;,>])\s*/g, "$1")
+    .replace(/;}/g, "}")
+    .replace(/@media\s*\(/g, "@media(")
+    .replace(/\band\s*\(/g, "and (")
+    .trim();
+}
 
 function copyStylesPlugin(): Plugin {
   return {
@@ -11,7 +22,8 @@ function copyStylesPlugin(): Plugin {
     closeBundle() {
       const distDir = resolve(rootDir, "dist");
       mkdirSync(distDir, { recursive: true });
-      copyFileSync(resolve(rootDir, "styles/vetra-toast.css"), resolve(distDir, "styles.css"));
+      const rawCss = readFileSync(resolve(rootDir, "styles/vetra-toast.css"), "utf8");
+      writeFileSync(resolve(distDir, "styles.css"), minifyCss(rawCss), "utf8");
       writeFileSync(resolve(distDir, "styles.css.d.ts"), "export {};\n", "utf8");
     },
   };
@@ -22,8 +34,8 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
-    sourcemap: true,
-    minify: false,
+    sourcemap: false,
+    minify: true,
     lib: {
       entry: {
         index: resolve(rootDir, "src/index.ts"),
@@ -35,6 +47,7 @@ export default defineConfig({
     rolldownOptions: {
       external: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime"],
       output: {
+        minify: true,
         banner: (chunk) => (chunk.name === "index" ? '"use client";\n' : ""),
         globals: {
           react: "React",

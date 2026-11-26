@@ -7,13 +7,7 @@ import type {
 } from "../types/index.js";
 
 export function cx(...values: Array<string | false | null | undefined>): string {
-  let result = "";
-  for (const value of values) {
-    if (value) {
-      result = result ? `${result} ${value}` : value;
-    }
-  }
-  return result;
+  return values.filter(Boolean).join(" ");
 }
 
 export function isFiniteDuration(duration: number): boolean {
@@ -25,18 +19,14 @@ export function mergeClassNames(
 ): ToastClassNames | undefined {
   let merged: ToastClassNames | undefined;
   for (const map of maps) {
-    if (!map) {
-      continue;
-    }
+    if (!map) continue;
     if (!merged) {
       merged = { ...map };
       continue;
     }
     for (const key of Object.keys(map) as Array<keyof ToastClassNames>) {
       const value = map[key];
-      if (value) {
-        merged[key] = cx(merged[key], value);
-      }
+      if (value) merged[key] = cx(merged[key], value);
     }
   }
   return merged;
@@ -45,51 +35,38 @@ export function mergeClassNames(
 export function resolveIconAnimationMode(
   value: ToastIconAnimation | undefined,
 ): ToastIconAnimationMode {
-  if (value === false || value === "none") {
-    return "none";
-  }
-  if (value === "subtle") {
-    return "subtle";
-  }
-  return "default";
+  return value === false || value === "none" ? "none" : value === "subtle" ? "subtle" : "default";
 }
 
-function toPx(value: string | number | undefined): string | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-  return typeof value === "number" ? `${value}px` : value;
-}
+const TOKEN_MAP: ReadonlyArray<readonly [keyof VetraThemeTokens, string, 1?]> = [
+  ["fontFamily", "font-family"],
+  ["width", "width", 1],
+  ["radius", "radius", 1],
+  ["blur", "blur", 1],
+  ["saturate", "saturate"],
+  ["bg", "bg"],
+  ["bgSolid", "bg-solid"],
+  ["border", "border"],
+  ["text", "text"],
+  ["textMuted", "text-muted"],
+  ["shadow", "shadow"],
+  ["success", "success"],
+  ["error", "error"],
+  ["warning", "warning"],
+  ["info", "info"],
+  ["loading", "loading"],
+  ["default", "default"],
+  ["zIndex", "z-index-root"],
+];
 
 export function tokensToCssVars(tokens?: VetraThemeTokens): CSSProperties {
-  if (!tokens) {
-    return {};
-  }
+  if (!tokens) return {};
   const vars: Record<string, string | number> = {};
-  const setVar = (name: string, val: string | number | undefined): void => {
+  for (const [key, cssKey, px] of TOKEN_MAP) {
+    const val = tokens[key];
     if (val !== undefined) {
-      vars[name] = val;
+      vars[`--vt-${cssKey}`] = px && typeof val === "number" ? `${val}px` : val;
     }
-  };
-
-  setVar("--vt-font-family", tokens.fontFamily);
-  setVar("--vt-width", toPx(tokens.width));
-  setVar("--vt-radius", toPx(tokens.radius));
-  setVar("--vt-blur", toPx(tokens.blur));
-  setVar("--vt-saturate", tokens.saturate);
-  setVar("--vt-bg", tokens.bg);
-  setVar("--vt-bg-solid", tokens.bgSolid);
-  setVar("--vt-border", tokens.border);
-  setVar("--vt-text", tokens.text);
-  setVar("--vt-text-muted", tokens.textMuted);
-  setVar("--vt-shadow", tokens.shadow);
-  setVar("--vt-success", tokens.success);
-  setVar("--vt-error", tokens.error);
-  setVar("--vt-warning", tokens.warning);
-  setVar("--vt-info", tokens.info);
-  setVar("--vt-loading", tokens.loading);
-  setVar("--vt-default", tokens.default);
-  setVar("--vt-z-index-root", tokens.zIndex);
-
+  }
   return vars as CSSProperties;
 }

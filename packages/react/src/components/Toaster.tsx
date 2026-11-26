@@ -180,6 +180,53 @@ export function Toaster({
     return groups;
   }, [position, toasts]);
 
+  const itemDefaults = useMemo(
+    () => ({
+      glass,
+      radius,
+      size,
+      ambientGlow,
+      animation,
+      iconAnimation,
+      closeButton,
+      closeButtonPosition,
+      showCloseOnHover,
+      showProgress,
+      progressPosition,
+      progressHeight,
+      pauseOnHover,
+      pauseOnFocus,
+      swipeToDismiss,
+      swipeDirections,
+      richColors,
+      icons,
+      classNames,
+      toastClassName,
+    }),
+    [
+      glass,
+      radius,
+      size,
+      ambientGlow,
+      animation,
+      iconAnimation,
+      closeButton,
+      closeButtonPosition,
+      showCloseOnHover,
+      showProgress,
+      progressPosition,
+      progressHeight,
+      pauseOnHover,
+      pauseOnFocus,
+      swipeToDismiss,
+      swipeDirections,
+      richColors,
+      icons,
+      classNames,
+      toastClassName,
+    ],
+  );
+
   if (!mounted || !isBrowser()) {
     return null;
   }
@@ -243,26 +290,7 @@ export function Toaster({
                   position={pos}
                   expanded={isExpanded}
                   store={store}
-                  glassDefault={glass}
-                  radiusDefault={radius}
-                  sizeDefault={size}
-                  ambientGlowDefault={ambientGlow}
-                  animationDefault={animation}
-                  iconAnimationDefault={iconAnimation}
-                  showCloseButton={closeButton}
-                  closeButtonPositionDefault={closeButtonPosition}
-                  showCloseOnHoverDefault={showCloseOnHover}
-                  showProgressDefault={showProgress}
-                  progressPositionDefault={progressPosition}
-                  progressHeightDefault={progressHeight}
-                  pauseOnHoverDefault={pauseOnHover}
-                  pauseOnFocusDefault={pauseOnFocus}
-                  swipeToDismissDefault={swipeToDismiss}
-                  swipeDirectionsDefault={swipeDirections}
-                  richColors={richColors}
-                  icons={icons}
-                  classNames={classNames}
-                  toastClassName={toastClassName}
+                  cfg={itemDefaults}
                 />
               ))}
             </ol>

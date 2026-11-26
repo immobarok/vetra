@@ -21,11 +21,33 @@ import type {
   ToastRadiusPreset,
   ToastRecord,
   ToastSize,
-  ToastVariant,
 } from "../types/index.js";
 import { cx, mergeClassNames, resolveIconAnimationMode } from "../utils/merge.js";
 import { ToastIcon } from "./ToastIcon.js";
 import { ToastProgress } from "./ToastProgress.js";
+
+export interface ToastItemDefaults {
+  glass: ToastGlassPreset;
+  radius: ToastRadiusPreset;
+  size: ToastSize;
+  ambientGlow: boolean;
+  animation: ToastAnimationPreset;
+  iconAnimation: ToastIconAnimation;
+  closeButton: boolean;
+  closeButtonPosition: ToastCloseButtonPosition;
+  showCloseOnHover: boolean;
+  showProgress: boolean;
+  progressPosition: ToastProgressPosition;
+  progressHeight: number;
+  pauseOnHover: boolean;
+  pauseOnFocus: boolean;
+  swipeToDismiss: boolean;
+  swipeDirections?: readonly SwipeDirection[];
+  richColors: boolean;
+  icons?: ToastIcons;
+  classNames?: ToastClassNames;
+  toastClassName?: string;
+}
 
 export interface ToastItemProps {
   toast: ToastRecord;
@@ -34,49 +56,7 @@ export interface ToastItemProps {
   position: ToastPosition;
   expanded: boolean;
   store: ToastStore;
-  glassDefault: ToastGlassPreset;
-  radiusDefault: ToastRadiusPreset;
-  sizeDefault: ToastSize;
-  ambientGlowDefault: boolean;
-  animationDefault: ToastAnimationPreset;
-  iconAnimationDefault: ToastIconAnimation;
-  showCloseButton: boolean;
-  closeButtonPositionDefault: ToastCloseButtonPosition;
-  showCloseOnHoverDefault: boolean;
-  showProgressDefault: boolean;
-  progressPositionDefault: ToastProgressPosition;
-  progressHeightDefault: number;
-  pauseOnHoverDefault: boolean;
-  pauseOnFocusDefault: boolean;
-  swipeToDismissDefault: boolean;
-  swipeDirectionsDefault?: readonly SwipeDirection[];
-  richColors: boolean;
-  icons?: ToastIcons;
-  classNames?: ToastClassNames;
-  toastClassName?: string;
-}
-
-function resolveGlobalVariantIcon(
-  variant: ToastVariant,
-  icons: ToastIcons | undefined,
-): ReactNode | undefined {
-  if (!icons) {
-    return undefined;
-  }
-  switch (variant) {
-    case "success":
-      return icons.success;
-    case "error":
-      return icons.error;
-    case "warning":
-      return icons.warning;
-    case "info":
-      return icons.info;
-    case "loading":
-      return icons.loading;
-    default:
-      return undefined;
-  }
+  cfg: ToastItemDefaults;
 }
 
 export const ToastItem = memo(function ToastItem({
@@ -86,152 +66,77 @@ export const ToastItem = memo(function ToastItem({
   position,
   expanded,
   store,
-  glassDefault,
-  radiusDefault,
-  sizeDefault,
-  ambientGlowDefault,
-  animationDefault,
-  iconAnimationDefault,
-  showCloseButton,
-  closeButtonPositionDefault,
-  showCloseOnHoverDefault,
-  showProgressDefault,
-  progressPositionDefault,
-  progressHeightDefault,
-  pauseOnHoverDefault,
-  pauseOnFocusDefault,
-  swipeToDismissDefault,
-  swipeDirectionsDefault,
-  richColors,
-  icons,
-  classNames,
-  toastClassName,
+  cfg,
 }: ToastItemProps): ReactNode {
-  const canHoverPause = pauseOnHoverDefault && toast.pauseOnHover;
-  const canFocusPause = pauseOnFocusDefault && toast.pauseOnFocus;
-  const canSwipe = swipeToDismissDefault && toast.swipeToDismiss && toast.dismissible;
-  const shouldShowProgress =
-    showProgressDefault && toast.showProgress && toast.status !== "exiting";
-  const shouldShowClose = (toast.closeButton ?? showCloseButton) && toast.dismissible;
-
-  const effectiveGlass = toast.glass ?? glassDefault;
-  const effectiveRadius = toast.radius ?? radiusDefault;
-  const effectiveSize = toast.size ?? sizeDefault;
-  const effectiveGlow = toast.ambientGlow ?? ambientGlowDefault;
-  const effectiveAnimation = toast.animation ?? animationDefault;
-  const effectiveIconAnimation = resolveIconAnimationMode(
-    toast.iconAnimation ?? iconAnimationDefault,
-  );
-  const effectiveProgressPos = toast.progressPosition ?? progressPositionDefault;
-  const effectiveProgressHeight = toast.progressHeight ?? progressHeightDefault;
-  const effectiveClosePos = toast.closeButtonPosition ?? closeButtonPositionDefault;
-  const effectiveCloseOnHover = toast.showCloseOnHover ?? showCloseOnHoverDefault;
-  const effectiveSwipeDirections = toast.swipeDirections ?? swipeDirectionsDefault;
-  const resolvedClassNames = mergeClassNames(classNames, toast.classNames);
+  const canHoverPause = cfg.pauseOnHover && toast.pauseOnHover;
+  const canFocusPause = cfg.pauseOnFocus && toast.pauseOnFocus;
+  const shouldShowProgress = cfg.showProgress && toast.showProgress && toast.status !== "exiting";
+  const shouldShowClose = (toast.closeButton ?? cfg.closeButton) && toast.dismissible;
+  const closePos = toast.closeButtonPosition ?? cfg.closeButtonPosition;
+  const cls = mergeClassNames(cfg.classNames, toast.classNames);
 
   const effectiveIcon =
-    toast.icon !== undefined ? toast.icon : resolveGlobalVariantIcon(toast.variant, icons);
+    toast.icon !== undefined
+      ? toast.icon
+      : cfg.icons && toast.variant !== "default" && toast.variant !== "custom"
+        ? cfg.icons[toast.variant]
+        : undefined;
 
   const handleDismiss = useCallback(() => {
     store.dismiss(toast.id, "user");
   }, [store, toast.id]);
 
-  const handlePauseManual = useCallback(() => {
-    store.pause(toast.id, "manual");
-  }, [store, toast.id]);
-
-  const handleResumeManual = useCallback(() => {
-    store.resume(toast.id, "manual");
-  }, [store, toast.id]);
-
-  const handleSwipeStart = useCallback(() => {
-    store.pause(toast.id, "swipe");
-  }, [store, toast.id]);
-
-  const handleSwipeCancel = useCallback(() => {
-    store.resume(toast.id, "swipe");
-  }, [store, toast.id]);
-
   const { swipeState, handlers: swipeHandlers } = useSwipe({
-    enabled: canSwipe,
+    enabled: cfg.swipeToDismiss && toast.swipeToDismiss && toast.dismissible,
     position,
-    directions: effectiveSwipeDirections,
-    onSwipeStart: handleSwipeStart,
-    onSwipeCancel: handleSwipeCancel,
+    directions: toast.swipeDirections ?? cfg.swipeDirections,
+    onSwipeStart: useCallback(() => store.pause(toast.id, "swipe"), [store, toast.id]),
+    onSwipeCancel: useCallback(() => store.resume(toast.id, "swipe"), [store, toast.id]),
     onDismiss: handleDismiss,
   });
 
-  const handleMouseEnter = useCallback(() => {
-    if (canHoverPause) {
-      store.pause(toast.id, "hover");
-    }
-  }, [canHoverPause, store, toast.id]);
-
-  const handleMouseLeave = useCallback(() => {
-    if (canHoverPause) {
-      store.resume(toast.id, "hover");
-    }
-  }, [canHoverPause, store, toast.id]);
-
-  const handleFocus = useCallback(() => {
-    if (canFocusPause) {
-      store.pause(toast.id, "focus");
-    }
-  }, [canFocusPause, store, toast.id]);
-
-  const handleBlur = useCallback(
-    (event: FocusEvent<HTMLDivElement>) => {
-      if (!canFocusPause) {
-        return;
-      }
-      if (event.relatedTarget && event.currentTarget.contains(event.relatedTarget)) {
-        return;
-      }
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (
+      canFocusPause &&
+      (!event.relatedTarget || !event.currentTarget.contains(event.relatedTarget))
+    ) {
       store.resume(toast.id, "focus");
-    },
-    [canFocusPause, store, toast.id],
-  );
+    }
+  };
 
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === "Escape" && toast.dismissible) {
-        event.stopPropagation();
-        handleDismiss();
-      }
-    },
-    [handleDismiss, toast.dismissible],
-  );
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape" && toast.dismissible) {
+      event.stopPropagation();
+      handleDismiss();
+    }
+  };
 
-  const isFront = index === 0;
-  const zIndex = Math.max(1, total - index);
   const stackStyle = {
     ...toast.style,
     "--vt-index": String(index),
-    "--vt-z-index": String(zIndex),
+    "--vt-z-index": String(Math.max(1, total - index)),
     "--vt-swipe-x": `${swipeState.offsetX}px`,
     "--vt-swipe-y": `${swipeState.offsetY}px`,
     "--vt-swipe-opacity": String(swipeState.opacity),
   } as CSSProperties;
-
-  const isCustom = toast.variant === "custom" && typeof toast.customRender === "function";
 
   const closeButtonEl = shouldShowClose ? (
     <button
       type="button"
       className={cx(
         "vt-close",
-        effectiveClosePos === "floating" && "vt-close-floating",
-        effectiveClosePos === "top-left" && "vt-close-left",
-        effectiveCloseOnHover && "vt-close-hover-only",
-        resolvedClassNames?.closeButton,
+        closePos === "floating" && "vt-close-floating",
+        closePos === "top-left" && "vt-close-left",
+        (toast.showCloseOnHover ?? cfg.showCloseOnHover) && "vt-close-hover-only",
+        cls?.closeButton,
       )}
       aria-label="Dismiss notification"
       data-vt-close=""
-      data-vt-close-position={effectiveClosePos}
+      data-vt-close-position={closePos}
       onClick={handleDismiss}
     >
-      {icons?.close !== undefined ? (
-        icons.close
+      {cfg.icons?.close !== undefined ? (
+        cfg.icons.close
       ) : (
         <svg viewBox="0 0 16 16" fill="none" className="vt-close-svg" aria-hidden="true">
           <path
@@ -250,7 +155,7 @@ export const ToastItem = memo(function ToastItem({
       className={cx("vt-toast-slot", expanded && "vt-toast-slot-expanded")}
       data-vt-slot=""
       data-vt-index={index}
-      data-vt-front={isFront ? "true" : "false"}
+      data-vt-front={index === 0 ? "true" : "false"}
       data-vt-status={toast.status}
       style={stackStyle}
     >
@@ -259,11 +164,11 @@ export const ToastItem = memo(function ToastItem({
       <div
         className={cx(
           "vt-toast",
-          richColors && "vt-toast-rich",
+          cfg.richColors && "vt-toast-rich",
           swipeState.isSwiping && "vt-toast-swiping",
-          effectiveClosePos === "floating" && "vt-toast-floating-close",
-          toastClassName,
-          resolvedClassNames?.toast,
+          closePos === "floating" && "vt-toast-floating-close",
+          cfg.toastClassName,
+          cls?.toast,
           toast.className,
         )}
         role={toast.role}
@@ -278,49 +183,49 @@ export const ToastItem = memo(function ToastItem({
         data-vt-paused={toast.paused ? "true" : "false"}
         data-vt-swiping={swipeState.isSwiping ? "true" : "false"}
         data-vt-position={position}
-        data-vt-glass={effectiveGlass}
-        data-vt-radius={effectiveRadius}
-        data-vt-size={effectiveSize}
-        data-vt-glow={effectiveGlow ? "true" : "false"}
-        data-vt-animation={effectiveAnimation}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        onFocus={handleFocus}
+        data-vt-glass={toast.glass ?? cfg.glass}
+        data-vt-radius={toast.radius ?? cfg.radius}
+        data-vt-size={toast.size ?? cfg.size}
+        data-vt-glow={(toast.ambientGlow ?? cfg.ambientGlow) ? "true" : "false"}
+        data-vt-animation={toast.animation ?? cfg.animation}
+        onMouseEnter={() => canHoverPause && store.pause(toast.id, "hover")}
+        onMouseLeave={() => canHoverPause && store.resume(toast.id, "hover")}
+        onFocus={() => canFocusPause && store.pause(toast.id, "focus")}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
         {...swipeHandlers}
       >
-        {effectiveClosePos === "floating" && closeButtonEl}
+        {closePos === "floating" && closeButtonEl}
 
-        {isCustom && toast.customRender ? (
+        {toast.variant === "custom" && typeof toast.customRender === "function" ? (
           <div className="vt-custom-content">
             {toast.customRender({
               id: toast.id,
               toast,
               dismiss: handleDismiss,
-              pause: handlePauseManual,
-              resume: handleResumeManual,
+              pause: () => store.pause(toast.id, "manual"),
+              resume: () => store.resume(toast.id, "manual"),
             })}
           </div>
         ) : (
-          <div className={cx("vt-body", resolvedClassNames?.body)}>
-            {effectiveClosePos === "top-left" && closeButtonEl}
+          <div className={cx("vt-body", cls?.body)}>
+            {closePos === "top-left" && closeButtonEl}
             <ToastIcon
               variant={toast.variant}
               icon={effectiveIcon}
-              animationMode={effectiveIconAnimation}
-              className={resolvedClassNames?.icon}
+              animationMode={resolveIconAnimationMode(toast.iconAnimation ?? cfg.iconAnimation)}
+              className={cls?.icon}
             />
-            <div className={cx("vt-content", resolvedClassNames?.content)}>
+            <div className={cx("vt-content", cls?.content)}>
               <div className="vt-header">
-                {toast.title !== undefined && toast.title !== null && (
-                  <div className={cx("vt-title", resolvedClassNames?.title)} data-vt-title="">
+                {toast.title != null && (
+                  <div className={cx("vt-title", cls?.title)} data-vt-title="">
                     {toast.title}
                   </div>
                 )}
                 {toast.count > 1 && (
                   <span
-                    className={cx("vt-count-badge", resolvedClassNames?.countBadge)}
+                    className={cx("vt-count-badge", cls?.countBadge)}
                     title={`${toast.count} occurrences`}
                     data-vt-count={toast.count}
                   >
@@ -328,24 +233,19 @@ export const ToastItem = memo(function ToastItem({
                   </span>
                 )}
               </div>
-              {toast.description !== undefined && toast.description !== null && (
-                <div
-                  className={cx("vt-description", resolvedClassNames?.description)}
-                  data-vt-description=""
-                >
+              {toast.description != null && (
+                <div className={cx("vt-description", cls?.description)} data-vt-description="">
                   {toast.description}
                 </div>
               )}
               {(toast.action || toast.cancel) && (
-                <div className={cx("vt-actions", resolvedClassNames?.actions)} data-vt-actions="">
+                <div className={cx("vt-actions", cls?.actions)} data-vt-actions="">
                   {toast.action && (
                     <button
                       type="button"
-                      className={cx("vt-btn vt-btn-primary", resolvedClassNames?.actionButton)}
+                      className={cx("vt-btn vt-btn-primary", cls?.actionButton)}
                       aria-label={toast.action.ariaLabel}
-                      onClick={(event) => {
-                        toast.action?.onClick(event);
-                      }}
+                      onClick={(e) => toast.action?.onClick(e)}
                     >
                       {toast.action.label}
                     </button>
@@ -353,11 +253,9 @@ export const ToastItem = memo(function ToastItem({
                   {toast.cancel && (
                     <button
                       type="button"
-                      className={cx("vt-btn vt-btn-secondary", resolvedClassNames?.cancelButton)}
+                      className={cx("vt-btn vt-btn-secondary", cls?.cancelButton)}
                       aria-label={toast.cancel.ariaLabel}
-                      onClick={(event) => {
-                        toast.cancel?.onClick(event);
-                      }}
+                      onClick={(e) => toast.cancel?.onClick(e)}
                     >
                       {toast.cancel.label}
                     </button>
@@ -365,7 +263,7 @@ export const ToastItem = memo(function ToastItem({
                 </div>
               )}
             </div>
-            {effectiveClosePos === "top-right" && closeButtonEl}
+            {closePos === "top-right" && closeButtonEl}
           </div>
         )}
 
@@ -374,10 +272,10 @@ export const ToastItem = memo(function ToastItem({
             duration={toast.duration}
             paused={toast.paused}
             variant={toast.variant}
-            position={effectiveProgressPos}
-            height={effectiveProgressHeight}
-            trackClassName={resolvedClassNames?.progress}
-            barClassName={resolvedClassNames?.progressBar}
+            position={toast.progressPosition ?? cfg.progressPosition}
+            height={toast.progressHeight ?? cfg.progressHeight}
+            trackClassName={cls?.progress}
+            barClassName={cls?.progressBar}
             resetKey={`${toast.id}-${toast.duration}-${toast.count}-${toast.variant}`}
           />
         )}

@@ -14,21 +14,7 @@ function isPromiseDescriptor(value: unknown): value is ToastPromiseDescriptor {
 }
 
 function normalizeDescriptor(input: ReactNode | ToastPromiseDescriptor): ToastUpdateOptions {
-  if (isPromiseDescriptor(input)) {
-    return {
-      title: input.title,
-      description: input.description,
-      duration: input.duration,
-      icon: input.icon,
-      action: input.action,
-      cancel: input.cancel,
-      showProgress: input.showProgress,
-    };
-  }
-  return {
-    title: input,
-    description: undefined,
-  };
+  return isPromiseDescriptor(input) ? { ...input } : { title: input, description: undefined };
 }
 
 export interface ToastApi {
@@ -53,23 +39,15 @@ export interface ToastApi {
 }
 
 export function createToastApi(store: ToastStore = defaultToastStore): ToastApi {
-  const base = ((title: ReactNode, options?: Omit<ToastOptions, "title">): string => {
-    return store.add({ ...options, title });
-  }) as ToastApi;
+  const base = ((title: ReactNode, options?: Omit<ToastOptions, "title">): string =>
+    store.add({ ...options, title })) as ToastApi;
 
-  base.success = (title, options) => store.add({ ...options, title, variant: "success" });
-  base.error = (title, options) => store.add({ ...options, title, variant: "error" });
-  base.warning = (title, options) => store.add({ ...options, title, variant: "warning" });
-  base.info = (title, options) => store.add({ ...options, title, variant: "info" });
-  base.loading = (title, options) => store.add({ ...options, title, variant: "loading" });
+  for (const variant of ["success", "error", "warning", "info", "loading"] as const) {
+    base[variant] = (title, options) => store.add({ ...options, title, variant });
+  }
 
   base.custom = (render, options) =>
-    store.add({
-      ...options,
-      variant: "custom",
-      customRender: render,
-    });
-
+    store.add({ ...options, variant: "custom", customRender: render });
   base.update = (id, options) => store.update(id, options);
   base.dismiss = (id) => store.dismiss(id, "user");
   base.dismissAll = () => store.dismissAll();
@@ -79,10 +57,9 @@ export function createToastApi(store: ToastStore = defaultToastStore): ToastApi 
     messages: ToastPromiseMessages<TData, TError>,
     options?: Omit<ToastOptions, "title" | "variant">,
   ): ToastPromiseResult<TData> => {
-    const loadingOpts = normalizeDescriptor(messages.loading);
     const id = store.add({
       ...options,
-      ...loadingOpts,
+      ...normalizeDescriptor(messages.loading),
       variant: "loading",
       duration: Number.POSITIVE_INFINITY,
       showProgress: false,
@@ -96,41 +73,37 @@ export function createToastApi(store: ToastStore = defaultToastStore): ToastApi 
       targetPromise = Promise.reject(syncError);
     }
 
-    // Attach handled rejection/resolution branch so fire-and-forget usage never triggers
-    // an unhandled promise rejection.
+    const settle = (
+      variant: "success" | "error",
+      resolved: ReactNode | ToastPromiseDescriptor,
+    ): void => {
+      const opts = normalizeDescriptor(resolved);
+      store.update(id, {
+        ...opts,
+        variant,
+        duration: opts.duration ?? options?.duration,
+        showProgress: opts.showProgress ?? options?.showProgress,
+      });
+    };
+
     targetPromise
       .then(
-        (data) => {
-          const resolved =
-            typeof messages.success === "function" ? messages.success(data) : messages.success;
-          const successOpts = normalizeDescriptor(resolved);
-          store.update(id, {
-            ...successOpts,
-            variant: "success",
-            duration: successOpts.duration ?? options?.duration,
-            showProgress: successOpts.showProgress ?? options?.showProgress,
-          });
-        },
-        (err: TError) => {
-          const resolved =
-            typeof messages.error === "function" ? messages.error(err) : messages.error;
-          const errorOpts = normalizeDescriptor(resolved);
-          store.update(id, {
-            ...errorOpts,
-            variant: "error",
-            duration: errorOpts.duration ?? options?.duration,
-            showProgress: errorOpts.showProgress ?? options?.showProgress,
-          });
-        },
+        (data) =>
+          settle(
+            "success",
+            typeof messages.success === "function" ? messages.success(data) : messages.success,
+          ),
+        (err: TError) =>
+          settle(
+            "error",
+            typeof messages.error === "function" ? messages.error(err) : messages.error,
+          ),
       )
       .finally(() => {
         messages.finally?.();
       });
 
-    return {
-      id,
-      unwrap: () => targetPromise,
-    };
+    return { id, unwrap: () => targetPromise };
   };
 
   return base;
