@@ -5,7 +5,7 @@ import { defineConfig, type Plugin } from "vite";
 
 const rootDir = import.meta.dirname;
 
-function minifyCss(css: string): string {
+function formatCss(css: string): string {
   return css
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/\s+/g, " ")
@@ -15,6 +15,7 @@ function minifyCss(css: string): string {
     .replace(/\band\s*\(/g, "and (")
     .replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3\b/gi, "#$1$2$3")
     .replace(/(^|[:\s,(])0+(\.\d+)/g, "$1$2")
+    .replace(/}/g, "}\n")
     .trim();
 }
 
@@ -25,7 +26,7 @@ function copyStylesPlugin(): Plugin {
       const distDir = resolve(rootDir, "dist");
       mkdirSync(distDir, { recursive: true });
       const rawCss = readFileSync(resolve(rootDir, "styles/vetra-toast.css"), "utf8");
-      writeFileSync(resolve(distDir, "styles.css"), minifyCss(rawCss), "utf8");
+      writeFileSync(resolve(distDir, "styles.css"), `${formatCss(rawCss)}\n`, "utf8");
       writeFileSync(resolve(distDir, "styles.css.d.ts"), "export {};\n", "utf8");
     },
   };
@@ -37,7 +38,7 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     sourcemap: false,
-    minify: true,
+    minify: false,
     lib: {
       entry: {
         index: resolve(rootDir, "src/index.ts"),
@@ -49,7 +50,6 @@ export default defineConfig({
     rolldownOptions: {
       external: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime"],
       output: {
-        minify: true,
         banner: (chunk) => (chunk.name === "index" ? '"use client";\n' : ""),
         globals: {
           react: "React",

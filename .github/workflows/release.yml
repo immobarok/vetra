@@ -24,8 +24,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: "https://registry.npmjs.org"
           cache: pnpm
+
+      - name: Ensure latest npm for Trusted Publishing
+        run: npm install -g npm@latest
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -36,11 +38,9 @@ jobs:
       - name: Validate Package Exports
         run: pnpm --filter vetra-toast test:exports
 
-      - name: Publish vetra-toast to npm
+      - name: Stage vetra-toast release to npm (OIDC Trusted Publishing)
         working-directory: packages/react
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --provenance --access public
+        run: npm stage publish --provenance --access public
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

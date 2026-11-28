@@ -1,6 +1,6 @@
 {
   "name": "vetra-toast",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Premium glassmorphism toast notification library for modern React and Next.js applications.",
   "keywords": [
     "react",
