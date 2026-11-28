@@ -277,7 +277,7 @@ export default function PlaygroundPage() {
               <span>Documentation</span>
             </Link>
             <a
-              href="https://github.com/immobarok/vetra-toast"
+              href="https://github.com/immobarok/vetra"
               target="_blank"
               rel="noopener noreferrer"
               className={`inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-semibold backdrop-blur-xl transition ${

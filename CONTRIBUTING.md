@@ -8,8 +8,8 @@ Please read our [Code of Conduct](./CODE_OF_CONDUCT.md) before participating.
 
 ## Ways to Contribute
 
-- **Report bugs** using the [Bug Report template](https://github.com/immobarok/vetra-toast/issues/new?template=bug_report.yml).
-- **Propose features** using the [Feature Request template](https://github.com/immobarok/vetra-toast/issues/new?template=feature_request.yml).
+- **Report bugs** using the [Bug Report template](https://github.com/immobarok/vetra/issues/new?template=bug_report.yml).
+- **Propose features** using the [Feature Request template](https://github.com/immobarok/vetra/issues/new?template=feature_request.yml).
 - **Pick up open issues** labeled `good first issue` or `help wanted`.
 - **Improve documentation & examples** in `README.md`, `apps/playground/src/app/docs`, or `examples/`.
 
@@ -27,8 +27,8 @@ Please read our [Code of Conduct](./CODE_OF_CONDUCT.md) before participating.
 1. **Fork** the repository on GitHub and **clone** your fork:
 
    ```bash
-   git clone https://github.com/<your-username>/vetra-toast.git
-   cd vetra-toast
+   git clone https://github.com/<your-username>/vetra.git
+   cd vetra
    ```
 
 2. **Install dependencies**:

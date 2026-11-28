@@ -205,7 +205,7 @@ export default function DocsPage() {
               npm ↗
             </a>
             <a
-              href="https://github.com/immobarok/vetra-toast"
+              href="https://github.com/immobarok/vetra"
               target="_blank"
               rel="noopener noreferrer"
               className="hidden rounded-xl border border-current/15 bg-current/[0.04] px-3 py-1.5 font-semibold transition hover:text-sky-400 sm:inline-flex"

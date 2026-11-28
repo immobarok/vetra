@@ -203,7 +203,7 @@ pnpm lint         # Run Biome formatting and lint checks
 
 Contributions are welcome! Please read our [Contributing Guide](./CONTRIBUTING.md) and [Code of Conduct](./CODE_OF_CONDUCT.md) before opening an issue or pull request.
 
-- Report a bug or request a feature via [GitHub Issues](https://github.com/immobarok/vetra-toast/issues)
+- Report a bug or request a feature via [GitHub Issues](https://github.com/immobarok/vetra/issues)
 - Security vulnerabilities should be reported privately per [SECURITY.md](./SECURITY.md)
 
 ## Author & License

@@ -15,7 +15,7 @@ Please **do not** report security vulnerabilities through public GitHub issues.
 
 Instead, report them privately via one of the following channels:
 
-1. **GitHub Private Vulnerability Reporting** (preferred): Open the **Security** tab on [github.com/immobarok/vetra-toast](https://github.com/immobarok/vetra-toast/security) and click **Report a vulnerability**.
+1. **GitHub Private Vulnerability Reporting** (preferred): Open the **Security** tab on [github.com/immobarok/vetra](https://github.com/immobarok/vetra/security) and click **Report a vulnerability**.
 2. **Email**: Send details to **immobarokali2001@gmail.com** with the subject `[SECURITY] vetra-toast`.
 
 Please include:

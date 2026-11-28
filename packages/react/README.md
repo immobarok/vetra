@@ -8,7 +8,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/vetra-toast?color=818cf8&style=flat-square)](https://www.npmjs.com/package/vetra-toast)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-34d399?style=flat-square)](https://www.npmjs.com/package/vetra-toast)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-3178c6?style=flat-square)](https://www.typescriptlang.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-a78bfa?style=flat-square)](https://github.com/immobarok/vetra-toast/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-a78bfa?style=flat-square)](https://github.com/immobarok/vetra/blob/main/LICENSE)
 
 **[Live Playground ↗](https://vetra-toast.vercel.app/)** · [Installation](#installation) · [Quick Start](#quick-start) · [API](#api) · [Configuration](#configuration) · [Customization](#customization) · [Accessibility](#accessibility)
 
@@ -204,5 +204,5 @@ Customize CSS tokens, slot class names, icons, and per-variant defaults without 
 ## Links & License
 
 - **Live Playground**: https://vetra-toast.vercel.app/
-- **Full Documentation & Source**: https://github.com/immobarok/vetra-toast
-- **License**: [MIT](https://github.com/immobarok/vetra-toast/blob/main/LICENSE) © [Mobarok](https://www.mobarok.me)
+- **Full Documentation & Source**: https://github.com/immobarok/vetra
+- **License**: [MIT](https://github.com/immobarok/vetra/blob/main/LICENSE) © [Mobarok](https://www.mobarok.me)

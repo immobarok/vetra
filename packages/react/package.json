@@ -1,6 +1,6 @@
 {
   "name": "vetra-toast",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Premium glassmorphism toast notification library for modern React and Next.js applications.",
   "keywords": [
     "react",
@@ -15,11 +15,11 @@
   "homepage": "https://vetra-toast.vercel.app",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/immobarok/vetra-toast.git",
+    "url": "git+https://github.com/immobarok/vetra.git",
     "directory": "packages/react"
   },
   "bugs": {
-    "url": "https://github.com/immobarok/vetra-toast/issues"
+    "url": "https://github.com/immobarok/vetra/issues"
   },
   "license": "MIT",
   "author": {
