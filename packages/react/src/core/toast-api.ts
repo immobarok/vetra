@@ -109,4 +109,4 @@ export function createToastApi(store: ToastStore = defaultToastStore): ToastApi 
   return base;
 }
 
-export const toast: ToastApi = createToastApi(defaultToastStore);
+export const toast: ToastApi = /* @__PURE__ */ createToastApi(defaultToastStore);

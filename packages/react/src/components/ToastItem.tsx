@@ -73,7 +73,7 @@ function renderBtn(act: ToastAction | undefined, base: string, custom?: string):
   ) : null;
 }
 
-export const ToastItem = memo(function ToastItem({
+export const ToastItem = /* @__PURE__ */ memo(function ToastItem({
   toast,
   index,
   total,

@@ -33,9 +33,9 @@ const VARIANT_KEYS = new Set([
   "custom",
 ]);
 
-export const EMPTY_SNAPSHOT: ToastStoreSnapshot = Object.freeze({
-  toasts: Object.freeze([]),
-  queue: Object.freeze([]),
+export const EMPTY_SNAPSHOT: ToastStoreSnapshot = /* @__PURE__ */ Object.freeze({
+  toasts: /* @__PURE__ */ Object.freeze([]),
+  queue: /* @__PURE__ */ Object.freeze([]),
 });
 
 function resolveRole(variant: ToastVariant, explicit?: "status" | "alert"): "status" | "alert" {
@@ -580,4 +580,4 @@ export function createToastStore(
   return new ToastStore(initialConfig, clock);
 }
 
-export const defaultToastStore: ToastStore = createToastStore();
+export const defaultToastStore: ToastStore = /* @__PURE__ */ createToastStore();

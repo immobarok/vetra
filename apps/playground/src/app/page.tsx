@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import {
   type ToastAnimationPreset,
@@ -252,6 +253,42 @@ export default function PlaygroundPage() {
               <kbd className="rounded border border-current/20 px-1.5 py-0.5 text-[11px]">Esc</kbd>{" "}
               or swipe to dismiss
             </span>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <Link
+              href="/docs"
+              className="inline-flex items-center gap-2 rounded-xl border border-sky-400/35 bg-sky-500/15 px-4 py-2 text-xs font-semibold text-sky-400 shadow-lg shadow-sky-500/10 backdrop-blur-xl transition hover:border-sky-400/55 hover:bg-sky-500/25"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M3.5 4.5A2.5 2.5 0 0 1 6 2h9.5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a2.5 2.5 0 0 0-2.5 2.5V4.5Z" />
+                <path d="M3.5 16.5A2.5 2.5 0 0 1 6 14h10.5" />
+              </svg>
+              <span>Documentation</span>
+            </Link>
+            <a
+              href="https://github.com/immobarok/vetra-toast"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-semibold backdrop-blur-xl transition ${
+                isLightBackdrop
+                  ? "border-slate-900/12 bg-white/60 text-slate-700 hover:bg-white/90"
+                  : "border-white/12 bg-white/[0.045] text-slate-200 hover:bg-white/10"
+              }`}
+            >
+              <span>GitHub</span>
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
 
           {/* Install Command Bar */}
