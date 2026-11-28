@@ -182,8 +182,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 ```text
 packages/react/       # Published npm package ("vetra-toast")
-apps/playground/      # Next.js 16 + Tailwind CSS v4 interactive playground + Playwright E2E
-apps/docs/            # Interactive documentation site
+apps/playground/      # Next.js 16 + Tailwind CSS v4 interactive playground, /docs & Playwright E2E
 examples/react-vite/  # React 19 + Vite 8 integration example
 examples/nextjs-app/  # Next.js 16 App Router integration example
 ```
@@ -192,12 +191,20 @@ examples/nextjs-app/  # Next.js 16 App Router integration example
 
 ```bash
 pnpm install
-pnpm build       # Build all packages, apps, and examples via Turborepo
-pnpm test        # Run Vitest unit, integration, SSR, and axe-core tests
-pnpm test:e2e    # Run Playwright E2E tests against Next.js playground
-pnpm typecheck   # Type-check all workspaces with TypeScript 7
-pnpm lint        # Run Biome formatting and lint checks
+pnpm build        # Build all packages, apps, and examples via Turborepo
+pnpm test         # Run Vitest unit, integration, SSR, and axe-core tests
+pnpm test:exports # Verify published ESM, CJS, CSS, and core exports
+pnpm test:e2e     # Run Playwright E2E tests against Next.js playground
+pnpm typecheck    # Type-check all workspaces with TypeScript
+pnpm lint         # Run Biome formatting and lint checks
 ```
+
+## Contributing
+
+Contributions are welcome! Please read our [Contributing Guide](./CONTRIBUTING.md) and [Code of Conduct](./CODE_OF_CONDUCT.md) before opening an issue or pull request.
+
+- Report a bug or request a feature via [GitHub Issues](https://github.com/immobarok/vetra-toast/issues)
+- Security vulnerabilities should be reported privately per [SECURITY.md](./SECURITY.md)
 
 ## Author & License
 

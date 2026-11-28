@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Live Playground & Docs
+    url: https://vetra-toast.vercel.app/docs
+    about: Explore live examples, props reference, and interactive presets.
+  - name: Q&A & Discussions
+    url: https://github.com/immobarok/vetra-toast/discussions
+    about: Ask questions, share themes, or discuss ideas with the community.

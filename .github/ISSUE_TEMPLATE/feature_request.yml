@@ -1,0 +1,43 @@
+name: Feature Request
+description: Suggest a new feature, preset, or improvement for vetra-toast
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea to make **Vetra Toast** even better? Tell us about your use case!
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Use Case
+      description: What problem are you trying to solve or what capability is missing?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API / Solution
+      description: How would you like this feature to work? Code examples help a lot!
+      placeholder: |
+        ```tsx
+        <Toaster ... />
+        toast.success("...", { ... });
+        ```
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered (optional)
+      description: Any workarounds or alternative designs you considered.
+
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: Contribution
+      options:
+        - label: I would be happy to open a Pull Request for this feature

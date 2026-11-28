@@ -1,0 +1,61 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in vetra-toast
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill out the details below so we can reproduce and fix it quickly.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+      placeholder: Describe the unexpected behavior...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal code snippet, StackBlitz/CodeSandbox link, or exact steps.
+      placeholder: |
+        1. Render `<Toaster ... />`
+        2. Call `toast.success(...)`
+        3. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: vetra-toast Version
+      placeholder: e.g. 1.0.9
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: React / Next.js version, bundler, OS, and browser.
+      placeholder: e.g. React 19.3, Next.js 16, Chrome 134 on macOS
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / Console Logs (optional)
+      description: Paste any relevant screenshots or error output.
