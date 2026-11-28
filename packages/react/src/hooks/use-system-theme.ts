@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ResolvedTheme, ToastTheme } from "../types/index.js";
-import { getSystemColorScheme, isBrowser } from "../utils/dom.js";
+import { getDarkMediaQuery, getSystemColorScheme } from "../utils/dom.js";
 
 export function useResolvedTheme(theme: ToastTheme): ResolvedTheme {
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() =>
@@ -8,33 +8,17 @@ export function useResolvedTheme(theme: ToastTheme): ResolvedTheme {
   );
 
   useEffect(() => {
-    if (theme !== "system" || !isBrowser() || typeof window.matchMedia !== "function") {
-      return;
-    }
-
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const sync = (): void => {
-      setSystemTheme(mediaQuery.matches ? "dark" : "light");
-    };
-
+    const mq = theme === "system" ? getDarkMediaQuery() : null;
+    if (!mq) return;
+    const sync = () => setSystemTheme(mq.matches ? "dark" : "light");
     sync();
-
-    if (typeof mediaQuery.addEventListener === "function") {
-      mediaQuery.addEventListener("change", sync);
-      return () => {
-        mediaQuery.removeEventListener("change", sync);
-      };
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", sync);
+      return () => mq.removeEventListener("change", sync);
     }
-
-    // Legacy Safari fallback.
-    mediaQuery.addListener(sync);
-    return () => {
-      mediaQuery.removeListener(sync);
-    };
+    mq.addListener(sync);
+    return () => mq.removeListener(sync);
   }, [theme]);
 
-  if (theme === "system") {
-    return systemTheme;
-  }
-  return theme;
+  return theme === "system" ? systemTheme : theme;
 }

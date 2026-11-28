@@ -1,4 +1,4 @@
-import { type PointerEvent as ReactPointerEvent, useCallback, useRef, useState } from "react";
+import { type PointerEvent as ReactPointerEvent, useRef, useState } from "react";
 import {
   getDefaultSwipeDirections,
   SWIPE_DISMISS_THRESHOLD_PX,
@@ -7,237 +7,122 @@ import {
 } from "../animations/index.js";
 import type { SwipeDirection, ToastPosition } from "../types/index.js";
 
-export interface UseSwipeOptions {
-  enabled: boolean;
-  position: ToastPosition;
-  directions?: readonly SwipeDirection[];
-  onSwipeStart?: () => void;
-  onSwipeCancel?: () => void;
-  onDismiss: () => void;
+export type SwipeTuple = readonly [
+  isSwiping: boolean,
+  offsetX: number,
+  offsetY: number,
+  opacity: number,
+];
+
+export interface SwipeHandlers {
+  onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
+  onPointerMove: (event: ReactPointerEvent<HTMLElement>) => void;
+  onPointerUp: (event: ReactPointerEvent<HTMLElement>) => void;
+  onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => void;
 }
 
-export interface SwipeState {
-  isSwiping: boolean;
-  offsetX: number;
-  offsetY: number;
-  opacity: number;
-}
+const IDLE: SwipeTuple = [false, 0, 0, 1];
 
-export interface UseSwipeResult {
-  swipeState: SwipeState;
-  handlers: {
-    onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
-    onPointerMove: (event: ReactPointerEvent<HTMLElement>) => void;
-    onPointerUp: (event: ReactPointerEvent<HTMLElement>) => void;
-    onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => void;
+export function useSwipe(
+  enabled: boolean,
+  position: ToastPosition,
+  directions: readonly SwipeDirection[] | undefined,
+  onStart: () => void,
+  onCancel: () => void,
+  onDismiss: () => void,
+): readonly [SwipeTuple, SwipeHandlers] {
+  const [state, setState] = useState<SwipeTuple>(IDLE);
+  // [pointerId, startX, startY, startTime, active, lockedAxis]
+  const dragRef = useRef<[number, number, number, number, boolean, "x" | "y" | null] | null>(null);
+
+  const dirs = directions?.length ? directions : getDefaultSwipeDirections(position);
+  const L = dirs.includes("left");
+  const R = dirs.includes("right");
+  const U = dirs.includes("up");
+  const D = dirs.includes("down");
+  const hasX = L || R;
+  const hasY = U || D;
+
+  const project = (dx: number, dy: number, axis: "x" | "y"): [number, number, number] => {
+    if (axis === "x") {
+      const ok = (dx > 0 && R) || (dx < 0 && L);
+      return [ok ? dx : dx * SWIPE_DRAG_DAMPENING, 0, ok ? Math.abs(dx) : 0];
+    }
+    const ok = (dy < 0 && U) || (dy > 0 && D);
+    return [0, ok ? dy : dy * SWIPE_DRAG_DAMPENING, ok ? Math.abs(dy) : 0];
   };
-}
 
-const INITIAL_SWIPE_STATE: SwipeState = {
-  isSwiping: false,
-  offsetX: 0,
-  offsetY: 0,
-  opacity: 1,
-};
+  const reset = (notify: boolean) => {
+    dragRef.current = null;
+    setState(IDLE);
+    if (notify) onCancel();
+  };
 
-function isInteractiveTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof Element)) {
-    return false;
-  }
-  return target.closest("button, a, input, textarea, select, [data-vt-no-swipe]") !== null;
-}
-
-export function useSwipe({
-  enabled,
-  position,
-  directions,
-  onSwipeStart,
-  onSwipeCancel,
-  onDismiss,
-}: UseSwipeOptions): UseSwipeResult {
-  const [swipeState, setSwipeState] = useState<SwipeState>(INITIAL_SWIPE_STATE);
-  const dragRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    startTime: number;
-    active: boolean;
-    lockedAxis: "x" | "y" | null;
-  } | null>(null);
-
-  const allowedDirections =
-    directions && directions.length > 0 ? directions : getDefaultSwipeDirections(position);
-
-  const allowLeft = allowedDirections.includes("left");
-  const allowRight = allowedDirections.includes("right");
-  const allowUp = allowedDirections.includes("up");
-  const allowDown = allowedDirections.includes("down");
-  const supportsX = allowLeft || allowRight;
-  const supportsY = allowUp || allowDown;
-
-  const computeDismissOffset = useCallback(
-    (
-      dx: number,
-      dy: number,
-      axis: "x" | "y",
-    ): { offsetX: number; offsetY: number; primaryDelta: number } => {
-      if (axis === "x") {
-        const isAligned = (dx > 0 && allowRight) || (dx < 0 && allowLeft);
-        const dampedX = isAligned ? dx : dx * SWIPE_DRAG_DAMPENING;
-        return {
-          offsetX: dampedX,
-          offsetY: 0,
-          primaryDelta: isAligned ? Math.abs(dx) : 0,
-        };
-      }
-      const isAligned = (dy < 0 && allowUp) || (dy > 0 && allowDown);
-      const dampedY = isAligned ? dy : dy * SWIPE_DRAG_DAMPENING;
-      return {
-        offsetX: 0,
-        offsetY: dampedY,
-        primaryDelta: isAligned ? Math.abs(dy) : 0,
-      };
-    },
-    [allowDown, allowLeft, allowRight, allowUp],
-  );
-
-  const resetSwipe = useCallback(
-    (notifyCancel: boolean) => {
-      dragRef.current = null;
-      setSwipeState(INITIAL_SWIPE_STATE);
-      if (notifyCancel) {
-        onSwipeCancel?.();
-      }
-    },
-    [onSwipeCancel],
-  );
-
-  const onPointerDown = useCallback(
-    (event: ReactPointerEvent<HTMLElement>) => {
-      if (!enabled || event.button !== 0 || isInteractiveTarget(event.target)) {
-        return;
-      }
-      dragRef.current = {
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        startTime: Date.now(),
-        active: false,
-        lockedAxis: null,
-      };
-      if (typeof event.currentTarget.setPointerCapture === "function") {
-        try {
-          event.currentTarget.setPointerCapture(event.pointerId);
-        } catch {
-          // Ignore synthetic events without active pointer id.
-        }
-      }
-    },
-    [enabled],
-  );
-
-  const onPointerMove = useCallback(
-    (event: ReactPointerEvent<HTMLElement>) => {
-      const drag = dragRef.current;
-      if (!drag || drag.pointerId !== event.pointerId) {
-        return;
-      }
-
-      const dx = event.clientX - drag.startX;
-      const dy = event.clientY - drag.startY;
-      const absX = Math.abs(dx);
-      const absY = Math.abs(dy);
-
-      if (!drag.lockedAxis) {
-        if (Math.max(absX, absY) < 6) {
+  return [
+    state,
+    {
+      onPointerDown(e) {
+        if (
+          !enabled ||
+          e.button !== 0 ||
+          (e.target instanceof Element &&
+            e.target.closest("button,a,input,textarea,select,[data-vt-no-swipe]"))
+        ) {
           return;
         }
-        if (supportsX && supportsY) {
-          drag.lockedAxis = absX >= absY ? "x" : "y";
-        } else {
-          drag.lockedAxis = supportsX ? "x" : "y";
-        }
-      }
-
-      const movement = drag.lockedAxis === "x" ? absX : absY;
-      if (!drag.active && movement < 6) {
-        return;
-      }
-
-      if (!drag.active) {
-        drag.active = true;
-        onSwipeStart?.();
-      }
-
-      const { offsetX, offsetY, primaryDelta } = computeDismissOffset(dx, dy, drag.lockedAxis);
-      const progress = Math.min(1, Math.max(0, primaryDelta / (SWIPE_DISMISS_THRESHOLD_PX * 1.5)));
-      setSwipeState({
-        isSwiping: true,
-        offsetX,
-        offsetY,
-        opacity: Math.max(0.25, 1 - progress * 0.7),
-      });
-    },
-    [computeDismissOffset, onSwipeStart, supportsX, supportsY],
-  );
-
-  const onPointerUp = useCallback(
-    (event: ReactPointerEvent<HTMLElement>) => {
-      const drag = dragRef.current;
-      if (!drag || drag.pointerId !== event.pointerId) {
-        return;
-      }
-
-      if (typeof event.currentTarget.releasePointerCapture === "function") {
+        dragRef.current = [e.pointerId, e.clientX, e.clientY, Date.now(), false, null];
         try {
-          if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-            event.currentTarget.releasePointerCapture(event.pointerId);
-          }
-        } catch {
-          // Ignore synthetic release errors.
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+        } catch {}
+      },
+      onPointerMove(e) {
+        const d = dragRef.current;
+        if (!d || d[0] !== e.pointerId) return;
+        const dx = e.clientX - d[1];
+        const dy = e.clientY - d[2];
+        const ax = Math.abs(dx);
+        const ay = Math.abs(dy);
+        if (!d[5]) {
+          if (Math.max(ax, ay) < 6) return;
+          d[5] = hasX && hasY ? (ax >= ay ? "x" : "y") : hasX ? "x" : "y";
         }
-      }
-
-      if (!drag.active || !drag.lockedAxis) {
-        dragRef.current = null;
-        return;
-      }
-
-      const dx = event.clientX - drag.startX;
-      const dy = event.clientY - drag.startY;
-      const elapsed = Math.max(1, Date.now() - drag.startTime);
-      const { primaryDelta } = computeDismissOffset(dx, dy, drag.lockedAxis);
-      const velocity = primaryDelta / elapsed;
-
-      if (primaryDelta >= SWIPE_DISMISS_THRESHOLD_PX || velocity >= SWIPE_VELOCITY_THRESHOLD) {
-        dragRef.current = null;
-        setSwipeState(INITIAL_SWIPE_STATE);
-        onDismiss();
-      } else {
-        resetSwipe(true);
-      }
+        if (!d[4]) {
+          if ((d[5] === "x" ? ax : ay) < 6) return;
+          d[4] = true;
+          onStart();
+        }
+        const [ox, oy, delta] = project(dx, dy, d[5]);
+        const progress = Math.min(1, Math.max(0, delta / (SWIPE_DISMISS_THRESHOLD_PX * 1.5)));
+        setState([true, ox, oy, Math.max(0.25, 1 - progress * 0.7)]);
+      },
+      onPointerUp(e) {
+        const d = dragRef.current;
+        if (!d || d[0] !== e.pointerId) return;
+        try {
+          if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+            e.currentTarget.releasePointerCapture?.(e.pointerId);
+          }
+        } catch {}
+        if (!d[4] || !d[5]) {
+          dragRef.current = null;
+          return;
+        }
+        const delta = project(e.clientX - d[1], e.clientY - d[2], d[5])[2];
+        if (
+          delta >= SWIPE_DISMISS_THRESHOLD_PX ||
+          delta / Math.max(1, Date.now() - d[3]) >= SWIPE_VELOCITY_THRESHOLD
+        ) {
+          dragRef.current = null;
+          setState(IDLE);
+          onDismiss();
+        } else {
+          reset(true);
+        }
+      },
+      onPointerCancel(e) {
+        const d = dragRef.current;
+        if (d && d[0] === e.pointerId) reset(d[4]);
+      },
     },
-    [computeDismissOffset, onDismiss, resetSwipe],
-  );
-
-  const onPointerCancel = useCallback(
-    (event: ReactPointerEvent<HTMLElement>) => {
-      const drag = dragRef.current;
-      if (!drag || drag.pointerId !== event.pointerId) {
-        return;
-      }
-      resetSwipe(drag.active);
-    },
-    [resetSwipe],
-  );
-
-  return {
-    swipeState,
-    handlers: {
-      onPointerDown,
-      onPointerMove,
-      onPointerUp,
-      onPointerCancel,
-    },
-  };
+  ];
 }

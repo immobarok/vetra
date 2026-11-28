@@ -8,8 +8,8 @@ import { useToasts } from "../hooks/use-toasts.js";
 import type { ToasterProps, ToastPosition, ToastRecord } from "../types/index.js";
 import { isBrowser } from "../utils/dom.js";
 import { playToastSound, triggerToastHaptic } from "../utils/feedback.js";
-import { cx, tokensToCssVars } from "../utils/merge.js";
-import { ToastItem } from "./ToastItem.js";
+import { cx, pickDefined, tokensToCssVars } from "../utils/merge.js";
+import { boolAttr, ToastItem } from "./ToastItem.js";
 
 const ALL_POSITIONS: readonly ToastPosition[] = [
   "top-left",
@@ -22,17 +22,49 @@ const ALL_POSITIONS: readonly ToastPosition[] = [
 
 const DEFAULT_HOTKEY: readonly string[] = ["altKey", "KeyT"];
 
-function matchesHotkey(event: KeyboardEvent, hotkey: readonly string[]): boolean {
-  if (hotkey.length === 0) {
-    return false;
-  }
-  return hotkey.every((key) => {
-    if (key === "altKey") return event.altKey;
-    if (key === "ctrlKey") return event.ctrlKey;
-    if (key === "metaKey") return event.metaKey;
-    if (key === "shiftKey") return event.shiftKey;
-    return event.code === key || event.key.toLowerCase() === key.toLowerCase();
-  });
+const DEFAULTS = {
+  position: "top-right",
+  theme: "dark",
+  duration: 4000,
+  visibleToasts: 4,
+  gap: 12,
+  offset: 20,
+  expand: false,
+  glass: "frosted",
+  radius: "md",
+  size: "default",
+  ambientGlow: true,
+  animation: "bounce",
+  iconAnimation: "default",
+  progressPosition: "bottom",
+  progressHeight: 3,
+  pauseOnHover: true,
+  pauseOnFocus: true,
+  swipeToDismiss: true,
+  showProgress: false,
+  closeButton: true,
+  closeButtonPosition: "floating",
+  showCloseOnHover: true,
+  preventDuplicates: false,
+  richColors: false,
+  hotkey: DEFAULT_HOTKEY,
+  sound: true,
+  haptic: true,
+  dir: "ltr",
+  containerAriaLabel: "Notifications",
+  exitDuration: DEFAULT_EXIT_DURATION_MS,
+  store: defaultToastStore,
+} as const;
+
+function matchesHotkey(e: KeyboardEvent, hotkey: readonly string[]): boolean {
+  return (
+    hotkey.length > 0 &&
+    hotkey.every((k) =>
+      k === "altKey" || k === "ctrlKey" || k === "metaKey" || k === "shiftKey"
+        ? e[k]
+        : e.code === k || e.key.toLowerCase() === k.toLowerCase(),
+    )
+  );
 }
 
 export interface InternalToasterProps extends ToasterProps {
@@ -40,265 +72,143 @@ export interface InternalToasterProps extends ToasterProps {
   store?: ToastStore;
 }
 
-export function Toaster({
-  position = "top-right",
-  theme = "dark",
-  duration = 4000,
-  visibleToasts = 4,
-  gap = 12,
-  offset = 20,
-  expand = false,
-  glass = "frosted",
-  radius = "md",
-  size = "default",
-  ambientGlow = true,
-  themeTokens,
-  animation = "bounce",
-  iconAnimation = "default",
-  progressPosition = "bottom",
-  progressHeight = 3,
-  pauseOnHover = true,
-  pauseOnFocus = true,
-  swipeToDismiss = true,
-  swipeDirections,
-  showProgress = false,
-  closeButton = true,
-  closeButtonPosition = "floating",
-  showCloseOnHover = true,
-  preventDuplicates = false,
-  richColors = false,
-  icons,
-  classNames,
-  hotkey = DEFAULT_HOTKEY,
-  sound = true,
-  haptic = true,
-  onToastShow,
-  toastOptions,
-  dir = "ltr",
-  className,
-  toastClassName,
-  style,
-  containerAriaLabel = "Notifications",
-  portalContainer,
-  exitDuration = DEFAULT_EXIT_DURATION_MS,
-  store = defaultToastStore,
-}: InternalToasterProps): ReactNode {
+export function Toaster(rawProps: InternalToasterProps): ReactNode {
+  const p = { ...DEFAULTS, ...pickDefined(rawProps) };
   const mounted = useMounted();
-  const resolvedTheme = useResolvedTheme(theme);
-  const { toasts } = useToasts(store);
-  const [hoveredPosition, setHoveredPosition] = useState<ToastPosition | null>(null);
-  const [focusedPosition, setFocusedPosition] = useState<ToastPosition | null>(null);
-  const seenToastIdsRef = useRef<Set<string>>(new Set());
+  const resolvedTheme = useResolvedTheme(p.theme);
+  const { toasts } = useToasts(p.store);
+  const [hoveredPos, setHoveredPos] = useState<ToastPosition | null>(null);
+  const [focusedPos, setFocusedPos] = useState<ToastPosition | null>(null);
+  const seenRef = useRef<Set<string>>(new Set());
 
-  const effectiveExitDuration = animation === "none" ? 0 : exitDuration;
+  const effectiveExitDuration = p.animation === "none" ? 0 : p.exitDuration;
 
   useEffect(() => {
-    store.configure({
-      defaultDuration: duration,
-      visibleToasts,
+    p.store.configure({
+      defaultDuration: p.duration,
+      visibleToasts: p.visibleToasts,
       exitDuration: effectiveExitDuration,
-      preventDuplicates,
-      toastOptions,
+      preventDuplicates: p.preventDuplicates,
+      toastOptions: p.toastOptions,
     });
-  }, [duration, effectiveExitDuration, preventDuplicates, store, toastOptions, visibleToasts]);
+  }, [
+    p.duration,
+    effectiveExitDuration,
+    p.preventDuplicates,
+    p.store,
+    p.toastOptions,
+    p.visibleToasts,
+  ]);
 
-  // Pause timers when browser tab is backgrounded and resume on return.
   useEffect(() => {
-    if (!isBrowser()) {
-      return;
-    }
-    const handleVisibilityChange = (): void => {
-      if (document.hidden) {
-        store.pauseAll("document-hidden");
-      } else {
-        store.resumeAll("document-hidden");
-      }
-    };
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, [store]);
+    if (!isBrowser()) return;
+    const onVis = () =>
+      document.hidden ? p.store.pauseAll("document-hidden") : p.store.resumeAll("document-hidden");
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [p.store]);
 
-  // Global keyboard hotkey to focus the newest toast in the viewport.
   useEffect(() => {
-    if (!isBrowser() || hotkey.length === 0) {
-      return;
-    }
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (!matchesHotkey(event, hotkey)) {
-        return;
-      }
-      const firstToast = document.querySelector<HTMLElement>("[data-vt-toast]");
-      if (firstToast) {
-        event.preventDefault();
-        firstToast.focus();
+    if (!isBrowser() || p.hotkey.length === 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!matchesHotkey(e, p.hotkey)) return;
+      const first = document.querySelector<HTMLElement>("[data-vt-toast]");
+      if (first) {
+        e.preventDefault();
+        first.focus();
       }
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [hotkey]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [p.hotkey]);
 
-  // Trigger onToastShow, subtle Web Audio chime, and haptic pulse for newly displayed toasts.
   useEffect(() => {
     const activeIds = new Set<string>();
     for (const item of toasts) {
       activeIds.add(item.id);
-      if (item.status !== "exiting" && !seenToastIdsRef.current.has(item.id)) {
-        seenToastIdsRef.current.add(item.id);
-        onToastShow?.(item);
-        if (item.sound ?? sound) {
-          playToastSound(item.variant);
-        }
-        if (item.haptic ?? haptic) {
-          triggerToastHaptic(item.variant);
-        }
+      if (item.status !== "exiting" && !seenRef.current.has(item.id)) {
+        seenRef.current.add(item.id);
+        p.onToastShow?.(item);
+        if (item.sound ?? p.sound) playToastSound(item.variant);
+        if (item.haptic ?? p.haptic) triggerToastHaptic(item.variant);
       }
     }
-    for (const seenId of seenToastIdsRef.current) {
-      if (!activeIds.has(seenId)) {
-        seenToastIdsRef.current.delete(seenId);
-      }
+    for (const seenId of seenRef.current) {
+      if (!activeIds.has(seenId)) seenRef.current.delete(seenId);
     }
-  }, [haptic, onToastShow, sound, toasts]);
+  }, [p.haptic, p.onToastShow, p.sound, toasts]);
 
-  const tokenCssVars = useMemo(() => tokensToCssVars(themeTokens), [themeTokens]);
+  const tokenCssVars = useMemo(() => tokensToCssVars(p.themeTokens), [p.themeTokens]);
 
-  const groupedByPosition = useMemo(() => {
-    const groups = new Map<ToastPosition, ToastRecord[]>();
+  const grouped = useMemo(() => {
+    const map = new Map<ToastPosition, ToastRecord[]>();
     for (const item of toasts) {
-      const targetPos = item.position ?? position;
-      const list = groups.get(targetPos);
-      if (list) {
-        list.push(item);
-      } else {
-        groups.set(targetPos, [item]);
-      }
+      const pos = item.position ?? p.position;
+      const list = map.get(pos);
+      if (list) list.push(item);
+      else map.set(pos, [item]);
     }
-    return groups;
-  }, [position, toasts]);
+    return map;
+  }, [p.position, toasts]);
 
-  const itemDefaults = useMemo(
-    () => ({
-      glass,
-      radius,
-      size,
-      ambientGlow,
-      animation,
-      iconAnimation,
-      closeButton,
-      closeButtonPosition,
-      showCloseOnHover,
-      showProgress,
-      progressPosition,
-      progressHeight,
-      pauseOnHover,
-      pauseOnFocus,
-      swipeToDismiss,
-      swipeDirections,
-      richColors,
-      icons,
-      classNames,
-      toastClassName,
+  if (!mounted || !isBrowser()) return null;
+  const target = p.portalContainer ?? document.body;
+  if (!target) return null;
+
+  const activePositions = ALL_POSITIONS.filter((pos) => (grouped.get(pos)?.length ?? 0) > 0);
+  if (activePositions.length === 0) return null;
+
+  const resolvedOffset = typeof p.offset === "number" ? `${p.offset}px` : p.offset;
+
+  return createPortal(
+    activePositions.map((pos) => {
+      const ordered = [...(grouped.get(pos) ?? [])].reverse();
+      const isExpanded = p.expand || hoveredPos === pos || focusedPos === pos;
+
+      return (
+        <section
+          key={pos}
+          aria-label={p.containerAriaLabel}
+          dir={p.dir}
+          className={cx("vt-toaster", p.classNames?.toaster, p.className)}
+          data-vt-toaster=""
+          data-vt-theme={resolvedTheme}
+          data-vt-position={pos}
+          data-vt-expanded={boolAttr(isExpanded)}
+          style={
+            {
+              ...tokenCssVars,
+              ...p.style,
+              "--vt-gap": `${p.gap}px`,
+              "--vt-offset": resolvedOffset,
+            } as CSSProperties
+          }
+          onMouseEnter={() => setHoveredPos(pos)}
+          onMouseLeave={() => setHoveredPos((prev) => (prev === pos ? null : prev))}
+          onFocus={() => setFocusedPos(pos)}
+          onBlur={(e) => {
+            if (!e.relatedTarget || !e.currentTarget.contains(e.relatedTarget)) {
+              setFocusedPos((prev) => (prev === pos ? null : prev));
+            }
+          }}
+        >
+          <ol className={cx("vt-list", p.classNames?.list)} data-vt-list="">
+            {ordered.map((item, idx) => (
+              <ToastItem
+                key={item.id}
+                toast={item}
+                index={idx}
+                total={ordered.length}
+                position={pos}
+                expanded={isExpanded}
+                store={p.store}
+                cfg={p}
+              />
+            ))}
+          </ol>
+        </section>
+      );
     }),
-    [
-      glass,
-      radius,
-      size,
-      ambientGlow,
-      animation,
-      iconAnimation,
-      closeButton,
-      closeButtonPosition,
-      showCloseOnHover,
-      showProgress,
-      progressPosition,
-      progressHeight,
-      pauseOnHover,
-      pauseOnFocus,
-      swipeToDismiss,
-      swipeDirections,
-      richColors,
-      icons,
-      classNames,
-      toastClassName,
-    ],
+    target,
   );
-
-  if (!mounted || !isBrowser()) {
-    return null;
-  }
-
-  const targetContainer = portalContainer ?? document.body;
-  if (!targetContainer) {
-    return null;
-  }
-
-  const resolvedOffset = typeof offset === "number" ? `${offset}px` : offset;
-  const activePositions = ALL_POSITIONS.filter((pos) => {
-    const group = groupedByPosition.get(pos);
-    return group && group.length > 0;
-  });
-
-  if (activePositions.length === 0) {
-    return null;
-  }
-
-  const content = (
-    <>
-      {activePositions.map((pos) => {
-        const items = groupedByPosition.get(pos) ?? [];
-        const ordered = [...items].reverse();
-        const isExpanded = expand || hoveredPosition === pos || focusedPosition === pos;
-
-        const sectionStyle = {
-          ...tokenCssVars,
-          ...style,
-          "--vt-gap": `${gap}px`,
-          "--vt-offset": resolvedOffset,
-        } as CSSProperties;
-
-        return (
-          <section
-            key={pos}
-            aria-label={containerAriaLabel}
-            dir={dir}
-            className={cx("vt-toaster", classNames?.toaster, className)}
-            data-vt-toaster=""
-            data-vt-theme={resolvedTheme}
-            data-vt-position={pos}
-            data-vt-expanded={isExpanded ? "true" : "false"}
-            style={sectionStyle}
-            onMouseEnter={() => setHoveredPosition(pos)}
-            onMouseLeave={() => setHoveredPosition((prev) => (prev === pos ? null : prev))}
-            onFocus={() => setFocusedPosition(pos)}
-            onBlur={(event) => {
-              if (!event.relatedTarget || !event.currentTarget.contains(event.relatedTarget)) {
-                setFocusedPosition((prev) => (prev === pos ? null : prev));
-              }
-            }}
-          >
-            <ol className={cx("vt-list", classNames?.list)} data-vt-list="">
-              {ordered.map((item, idx) => (
-                <ToastItem
-                  key={item.id}
-                  toast={item}
-                  index={idx}
-                  total={ordered.length}
-                  position={pos}
-                  expanded={isExpanded}
-                  store={store}
-                  cfg={itemDefaults}
-                />
-              ))}
-            </ol>
-          </section>
-        );
-      })}
-    </>
-  );
-
-  return createPortal(content, targetContainer);
 }

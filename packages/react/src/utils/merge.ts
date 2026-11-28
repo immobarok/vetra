@@ -14,6 +14,14 @@ export function isFiniteDuration(duration: number): boolean {
   return Number.isFinite(duration) && duration > 0;
 }
 
+export function pickDefined<T extends object>(obj: T): Partial<T> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v !== undefined) out[k] = v;
+  }
+  return out as Partial<T>;
+}
+
 export function mergeClassNames(
   ...maps: Array<ToastClassNames | undefined>
 ): ToastClassNames | undefined {
@@ -38,34 +46,16 @@ export function resolveIconAnimationMode(
   return value === false || value === "none" ? "none" : value === "subtle" ? "subtle" : "default";
 }
 
-const TOKEN_MAP: ReadonlyArray<readonly [keyof VetraThemeTokens, string, 1?]> = [
-  ["fontFamily", "font-family"],
-  ["width", "width", 1],
-  ["radius", "radius", 1],
-  ["blur", "blur", 1],
-  ["saturate", "saturate"],
-  ["bg", "bg"],
-  ["bgSolid", "bg-solid"],
-  ["border", "border"],
-  ["text", "text"],
-  ["textMuted", "text-muted"],
-  ["shadow", "shadow"],
-  ["success", "success"],
-  ["error", "error"],
-  ["warning", "warning"],
-  ["info", "info"],
-  ["loading", "loading"],
-  ["default", "default"],
-  ["zIndex", "z-index-root"],
-];
+const PX_KEYS = new Set(["width", "radius", "blur"]);
 
 export function tokensToCssVars(tokens?: VetraThemeTokens): CSSProperties {
   if (!tokens) return {};
   const vars: Record<string, string | number> = {};
-  for (const [key, cssKey, px] of TOKEN_MAP) {
-    const val = tokens[key];
+  for (const [key, val] of Object.entries(tokens)) {
     if (val !== undefined) {
-      vars[`--vt-${cssKey}`] = px && typeof val === "number" ? `${val}px` : val;
+      const cssKey =
+        key === "zIndex" ? "z-index-root" : key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+      vars[`--vt-${cssKey}`] = PX_KEYS.has(key) && typeof val === "number" ? `${val}px` : val;
     }
   }
   return vars as CSSProperties;

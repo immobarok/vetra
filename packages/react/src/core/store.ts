@@ -11,7 +11,7 @@ import type {
   VariantToastDefault,
 } from "../types/index.js";
 import { generateToastId } from "../utils/id.js";
-import { cx, isFiniteDuration, mergeClassNames } from "../utils/merge.js";
+import { cx, isFiniteDuration, mergeClassNames, pickDefined } from "../utils/merge.js";
 import { type Clock, PauseableTimer } from "./timer.js";
 
 export type StoreListener = () => void;
@@ -21,10 +21,9 @@ const DEFAULT_CONFIG: ToastStoreConfig = {
   visibleToasts: 4,
   exitDuration: DEFAULT_EXIT_DURATION_MS,
   preventDuplicates: false,
-  toastOptions: undefined,
 };
 
-const VARIANT_KEYS = new Set<string>([
+const VARIANT_KEYS = new Set([
   "default",
   "success",
   "error",
@@ -60,10 +59,20 @@ function computeDedupeKey(
   explicitKey?: string,
 ): string | undefined {
   if (explicitKey) return explicitKey;
-  const t = typeof title === "string" || typeof title === "number" ? String(title) : "";
-  const d =
-    typeof description === "string" || typeof description === "number" ? String(description) : "";
+  const s = (v: unknown) => (typeof v === "string" || typeof v === "number" ? String(v) : "");
+  const t = s(title);
+  const d = s(description);
   return t || d ? `${variant}::${t}::${d}` : undefined;
+}
+
+function mergeOpts<T extends VariantToastDefault>(a: VariantToastDefault, b: T): T {
+  return {
+    ...a,
+    ...b,
+    className: cx(a.className, b.className) || undefined,
+    classNames: mergeClassNames(a.classNames, b.classNames),
+    style: a.style || b.style ? { ...a.style, ...b.style } : undefined,
+  };
 }
 
 function resolveVariantDefaults(
@@ -77,32 +86,21 @@ function resolveVariantDefaults(
   }
   const baseDefaults = base as VariantToastDefault;
   const specific = defaults[variant];
-  if (!specific) return baseDefaults;
-
-  return {
-    ...baseDefaults,
-    ...specific,
-    className: cx(baseDefaults.className, specific.className) || undefined,
-    classNames: mergeClassNames(baseDefaults.classNames, specific.classNames),
-    style:
-      baseDefaults.style || specific.style
-        ? { ...baseDefaults.style, ...specific.style }
-        : undefined,
-  };
-}
-
-function pickDefined(obj: object): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(obj)) {
-    if (v !== undefined) out[k] = v;
-  }
-  return out;
+  return specific ? mergeOpts(baseDefaults, specific) : baseDefaults;
 }
 
 function replaceAt<T>(list: T[], index: number, value: T): T[] {
   const next = [...list];
   next[index] = value;
   return next;
+}
+
+function findIdx(list: ToastRecord[], id: string): number {
+  return list.findIndex((t) => t.id === id);
+}
+
+function withoutId(list: ToastRecord[], id: string): ToastRecord[] {
+  return list.filter((t) => t.id !== id);
 }
 
 export class ToastStore {
@@ -148,16 +146,10 @@ export class ToastStore {
     const variant: ToastVariant =
       rawOptions.variant ?? (rawOptions.customRender ? "custom" : "default");
 
-    const preset = resolveVariantDefaults(this.#config.toastOptions, variant);
-    const options: ToastOptions = {
-      ...preset,
+    const options = mergeOpts(resolveVariantDefaults(this.#config.toastOptions, variant), {
       ...rawOptions,
       variant,
-      className: cx(preset.className, rawOptions.className) || undefined,
-      classNames: mergeClassNames(preset.classNames, rawOptions.classNames),
-      style:
-        preset.style || rawOptions.style ? { ...preset.style, ...rawOptions.style } : undefined,
-    };
+    });
 
     if (options.id && this.#findActive(options.id)) {
       this.update(options.id, options);
@@ -210,9 +202,8 @@ export class ToastStore {
     };
 
     if (this.#countActiveVisible() < Math.max(1, this.#config.visibleToasts)) {
-      const startedRecord: ToastRecord = finite ? { ...record, startedAt: now } : record;
-      this.#toasts = [...this.#toasts, startedRecord];
-      if (finite) this.#startTimer(startedRecord.id, duration);
+      this.#toasts = [...this.#toasts, finite ? { ...record, startedAt: now } : record];
+      if (finite) this.#startTimer(id, duration);
     } else {
       this.#queue = [...this.#queue, record];
     }
@@ -223,7 +214,7 @@ export class ToastStore {
 
   public update(id: string, patch: ToastUpdateOptions): boolean {
     const now = this.#clock.now();
-    const visibleIndex = this.#toasts.findIndex((t) => t.id === id);
+    const visibleIndex = findIdx(this.#toasts, id);
 
     if (visibleIndex !== -1) {
       const current = this.#toasts[visibleIndex];
@@ -236,42 +227,34 @@ export class ToastStore {
         patch.duration !== undefined ||
         (current.variant === "loading" && next.variant !== "loading")
       ) {
-        this.#clearTimer(next.id);
+        this.#clearTimer(id);
         if (isFiniteDuration(next.duration)) {
-          this.#startTimer(next.id, next.duration, !next.paused);
+          this.#startTimer(id, next.duration, !next.paused);
         }
       }
       this.#commit();
       return true;
     }
 
-    const queueIndex = this.#queue.findIndex((t) => t.id === id);
-    if (queueIndex !== -1) {
-      const current = this.#queue[queueIndex];
-      if (!current) return false;
-      this.#queue = replaceAt(
-        this.#queue,
-        queueIndex,
-        this.#applyPatch(current, patch, now, false),
-      );
-      this.#commit();
-      return true;
-    }
-
-    return false;
+    const queueIndex = findIdx(this.#queue, id);
+    const current = this.#queue[queueIndex];
+    if (!current) return false;
+    this.#queue = replaceAt(this.#queue, queueIndex, this.#applyPatch(current, patch, now, false));
+    this.#commit();
+    return true;
   }
 
   public dismiss(id: string, reason: "user" | "auto" = "user"): boolean {
-    const queueIndex = this.#queue.findIndex((t) => t.id === id);
+    const queueIndex = findIdx(this.#queue, id);
     if (queueIndex !== -1) {
       const target = this.#queue[queueIndex];
-      this.#queue = this.#queue.filter((t) => t.id !== id);
+      this.#queue = withoutId(this.#queue, id);
       this.#commit();
       target?.onDismiss?.(target);
       return true;
     }
 
-    const visibleIndex = this.#toasts.findIndex((t) => t.id === id);
+    const visibleIndex = findIdx(this.#toasts, id);
     const target = this.#toasts[visibleIndex];
     if (!target || target.status === "exiting") return false;
 
@@ -283,7 +266,7 @@ export class ToastStore {
     };
 
     if (this.#config.exitDuration <= 0) {
-      this.#toasts = this.#toasts.filter((t) => t.id !== id);
+      this.#toasts = withoutId(this.#toasts, id);
       this.#promote();
     } else {
       this.#toasts = replaceAt(this.#toasts, visibleIndex, exitingRecord);
@@ -322,7 +305,7 @@ export class ToastStore {
   }
 
   public pause(id: string, reason: PauseReason = "manual"): void {
-    const index = this.#toasts.findIndex((t) => t.id === id);
+    const index = findIdx(this.#toasts, id);
     const current = this.#toasts[index];
     if (
       !current ||
@@ -347,7 +330,7 @@ export class ToastStore {
   }
 
   public resume(id: string, reason: PauseReason = "manual"): void {
-    const index = this.#toasts.findIndex((t) => t.id === id);
+    const index = findIdx(this.#toasts, id);
     const current = this.#toasts[index];
     if (!current || current.status === "exiting" || !current.pauseReasons.has(reason)) return;
 
@@ -379,8 +362,7 @@ export class ToastStore {
   }
 
   public getRemainingTime(id: string): number {
-    const timer = this.#autoTimers.get(id);
-    return timer ? timer.getRemaining() : (this.#findActive(id)?.remainingTime ?? 0);
+    return this.#autoTimers.get(id)?.getRemaining() ?? this.#findActive(id)?.remainingTime ?? 0;
   }
 
   public removeImmediately(id: string): void {
@@ -388,8 +370,8 @@ export class ToastStore {
     this.#clearExit(id);
     const prevLen = this.#toasts.length;
     const prevQueueLen = this.#queue.length;
-    this.#toasts = this.#toasts.filter((t) => t.id !== id);
-    this.#queue = this.#queue.filter((t) => t.id !== id);
+    this.#toasts = withoutId(this.#toasts, id);
+    this.#queue = withoutId(this.#queue, id);
     if (this.#toasts.length !== prevLen) this.#promote();
     if (this.#toasts.length !== prevLen || this.#queue.length !== prevQueueLen) this.#commit();
   }
@@ -421,19 +403,19 @@ export class ToastStore {
     const nextVariant = patch.variant ?? current.variant;
     const wasLoading = current.variant === "loading";
     const leftLoading = wasLoading && nextVariant !== "loading";
-    const variantPreset = leftLoading
-      ? resolveVariantDefaults(this.#config.toastOptions, nextVariant)
-      : undefined;
 
-    let nextDuration = current.duration;
-    if (patch.duration !== undefined) {
-      nextDuration = patch.duration <= 0 ? Number.POSITIVE_INFINITY : patch.duration;
-    } else if (leftLoading) {
-      const targetDefault = variantPreset?.duration ?? this.#config.defaultDuration;
-      nextDuration = targetDefault <= 0 ? Number.POSITIVE_INFINITY : targetDefault;
-    } else if (nextVariant === "loading" && !wasLoading) {
-      nextDuration = Number.POSITIVE_INFINITY;
-    }
+    const nextDuration =
+      patch.duration !== undefined
+        ? resolveDuration(nextVariant, patch.duration, this.#config.defaultDuration)
+        : leftLoading
+          ? resolveDuration(
+              nextVariant,
+              resolveVariantDefaults(this.#config.toastOptions, nextVariant).duration,
+              this.#config.defaultDuration,
+            )
+          : nextVariant === "loading" && !wasLoading
+            ? Number.POSITIVE_INFINITY
+            : current.duration;
 
     const finite = isFiniteDuration(nextDuration);
     const durationChanged = nextDuration !== current.duration;
@@ -469,7 +451,7 @@ export class ToastStore {
   }
 
   #bumpDuplicate(id: string, now: number, options: ToastOptions): void {
-    const visibleIndex = this.#toasts.findIndex((t) => t.id === id);
+    const visibleIndex = findIdx(this.#toasts, id);
     if (visibleIndex !== -1) {
       const current = this.#toasts[visibleIndex];
       if (!current) return;
@@ -486,15 +468,12 @@ export class ToastStore {
         startedAt: finite && !current.paused ? now : null,
         updatedAt: now,
       });
-      if (finite) {
-        this.#clearTimer(id);
-        this.#startTimer(id, nextDuration, !current.paused);
-      }
+      if (finite) this.#startTimer(id, nextDuration, !current.paused);
       this.#commit();
       return;
     }
 
-    const queueIndex = this.#queue.findIndex((t) => t.id === id);
+    const queueIndex = findIdx(this.#queue, id);
     const current = this.#queue[queueIndex];
     if (current) {
       this.#queue = replaceAt(this.#queue, queueIndex, {
@@ -530,13 +509,15 @@ export class ToastStore {
 
   #scheduleExit(id: string): void {
     this.#clearExit(id);
-    const handle = setTimeout(() => {
-      this.#exitTimers.delete(id);
-      this.#toasts = this.#toasts.filter((t) => t.id !== id);
-      this.#promote();
-      this.#commit();
-    }, this.#config.exitDuration);
-    this.#exitTimers.set(id, handle);
+    this.#exitTimers.set(
+      id,
+      setTimeout(() => {
+        this.#exitTimers.delete(id);
+        this.#toasts = withoutId(this.#toasts, id);
+        this.#promote();
+        this.#commit();
+      }, this.#config.exitDuration),
+    );
   }
 
   #clearExit(id: string): void {
@@ -556,26 +537,24 @@ export class ToastStore {
       this.#queue = this.#queue.slice(1);
       const now = this.#clock.now();
       const finite = isFiniteDuration(next.duration);
-      const promotedRecord: ToastRecord = {
-        ...next,
-        status: "visible",
-        startedAt: finite ? now : null,
-        remainingTime: next.duration,
-        updatedAt: now,
-      };
-      this.#toasts = [...this.#toasts, promotedRecord];
-      if (finite) this.#startTimer(promotedRecord.id, promotedRecord.duration);
+      this.#toasts = [
+        ...this.#toasts,
+        {
+          ...next,
+          status: "visible",
+          startedAt: finite ? now : null,
+          remainingTime: next.duration,
+          updatedAt: now,
+        },
+      ];
+      if (finite) this.#startTimer(next.id, next.duration);
       promoted = true;
     }
     return promoted;
   }
 
   #countActiveVisible(): number {
-    let count = 0;
-    for (const item of this.#toasts) {
-      if (item.status !== "exiting") count += 1;
-    }
-    return count;
+    return this.#toasts.filter((t) => t.status !== "exiting").length;
   }
 
   #findActive(id: string): ToastRecord | undefined {

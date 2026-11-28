@@ -2,16 +2,13 @@ export function isBrowser(): boolean {
   return typeof window !== "undefined" && typeof document !== "undefined";
 }
 
-export function prefersReducedMotion(): boolean {
-  if (!isBrowser() || typeof window.matchMedia !== "function") {
-    return false;
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export function getDarkMediaQuery(): MediaQueryList | null {
+  return isBrowser() && typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-color-scheme: dark)")
+    : null;
 }
 
-export function getSystemColorScheme(): "light" | "dark" {
-  if (!isBrowser() || typeof window.matchMedia !== "function") {
-    return "dark";
-  }
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+export function getSystemColorScheme(): "dark" | "light" {
+  const mq = getDarkMediaQuery();
+  return !mq || mq.matches ? "dark" : "light";
 }

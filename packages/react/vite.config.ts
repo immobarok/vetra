@@ -13,6 +13,8 @@ function minifyCss(css: string): string {
     .replace(/;}/g, "}")
     .replace(/@media\s*\(/g, "@media(")
     .replace(/\band\s*\(/g, "and (")
+    .replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3\b/gi, "#$1$2$3")
+    .replace(/(^|[:\s,(])0+(\.\d+)/g, "$1$2")
     .trim();
 }
 
