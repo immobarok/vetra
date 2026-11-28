@@ -1,7 +1,7 @@
 {
   "name": "vetra-toast-monorepo",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.0",
   "description": "Vetra Toast — Premium glassmorphism toast notification library for React and Next.js",
   "packageManager": "pnpm@12.21.0",
   "engines": {
