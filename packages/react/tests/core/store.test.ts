@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createToastStore, EMPTY_SNAPSHOT } from "../../src/core/store.js";
+import { mergeClassNames, pickDefined, tokensToCssVars } from "../../src/utils/merge.js";
 
 describe("ToastStore", () => {
   beforeEach(() => {
@@ -188,5 +189,43 @@ describe("ToastStore", () => {
       ["loading", "status"],
     ]);
     store.destroy();
+  });
+
+  it("increments timerRevision on same-duration update without resetting on pause/resume", () => {
+    const store = createToastStore({ defaultDuration: 4000, exitDuration: 0 });
+    const id = store.add({ title: "Initial", duration: 4000 });
+    expect(store.getSnapshot().toasts[0]?.timerRevision).toBe(0);
+
+    // Pause/resume and title-only update must not reset timerRevision.
+    store.pause(id, "hover");
+    store.resume(id, "hover");
+    store.update(id, { title: "Updated title" });
+    expect(store.getSnapshot().toasts[0]?.timerRevision).toBe(0);
+
+    // Explicit same-duration update resets timer & increments timerRevision.
+    store.update(id, { duration: 4000 });
+    expect(store.getSnapshot().toasts[0]?.timerRevision).toBe(1);
+    store.destroy();
+  });
+
+  it("allowlists CSS theme tokens and blocks prototype-polluting keys", () => {
+    const untrustedTokens = JSON.parse(
+      '{"width": 380, "blur": 20, "evil": "red", "__proto__": {"polluted": true}}',
+    );
+    const vars = tokensToCssVars(untrustedTokens) as Record<string, unknown>;
+    expect(vars["--vt-width"]).toBe("380px");
+    expect(vars["--vt-blur"]).toBe("20px");
+    expect(vars["--vt-evil"]).toBeUndefined();
+    expect(vars["--vt-__proto__"]).toBeUndefined();
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+
+    const unsafeObj = JSON.parse('{"toast": "ok", "__proto__": {"hacked": true}}');
+    const merged = mergeClassNames(unsafeObj);
+    expect(merged?.toast).toBe("ok");
+    expect(({} as Record<string, unknown>).hacked).toBeUndefined();
+
+    const picked = pickDefined(unsafeObj) as Record<string, unknown>;
+    expect(picked.toast).toBe("ok");
+    expect(Object.hasOwn(picked, "__proto__")).toBe(false);
   });
 });

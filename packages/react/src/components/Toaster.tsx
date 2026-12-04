@@ -67,19 +67,36 @@ function matchesHotkey(e: KeyboardEvent, hotkey: readonly string[]): boolean {
   );
 }
 
+function useStableConfig<T extends Record<string, unknown>>(next: T): T {
+  const ref = useRef<T>(next);
+  const prev = ref.current;
+  const keys = Object.keys(next);
+  if (keys.length !== Object.keys(prev).length || keys.some((k) => !Object.is(prev[k], next[k]))) {
+    ref.current = next;
+  }
+  return ref.current;
+}
+
 export interface InternalToasterProps extends ToasterProps {
   /** Optional isolated store instance (defaults to global defaultToastStore). */
   store?: ToastStore;
 }
 
 export function Toaster(rawProps: InternalToasterProps): ReactNode {
-  const p = { ...DEFAULTS, ...pickDefined(rawProps) };
+  const p = useStableConfig({ ...DEFAULTS, ...pickDefined(rawProps) });
   const mounted = useMounted();
   const resolvedTheme = useResolvedTheme(p.theme);
   const { toasts } = useToasts(p.store);
   const [hoveredPos, setHoveredPos] = useState<ToastPosition | null>(null);
   const [focusedPos, setFocusedPos] = useState<ToastPosition | null>(null);
+  const [touchExpandedPos, setTouchExpandedPos] = useState<ToastPosition | null>(null);
   const seenRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    return () => {
+      seenRef.current.clear();
+    };
+  }, []);
 
   const effectiveExitDuration = p.animation === "none" ? 0 : p.exitDuration;
 
@@ -163,7 +180,11 @@ export function Toaster(rawProps: InternalToasterProps): ReactNode {
   return createPortal(
     activePositions.map((pos) => {
       const ordered = [...(grouped.get(pos) ?? [])].reverse();
-      const isExpanded = p.expand || hoveredPos === pos || focusedPos === pos;
+      const isExpanded =
+        p.expand ||
+        hoveredPos === pos ||
+        focusedPos === pos ||
+        (touchExpandedPos === pos && ordered.length > 1);
 
       return (
         <section
@@ -184,11 +205,25 @@ export function Toaster(rawProps: InternalToasterProps): ReactNode {
             } as CSSProperties
           }
           onMouseEnter={() => setHoveredPos(pos)}
-          onMouseLeave={() => setHoveredPos((prev) => (prev === pos ? null : prev))}
+          onMouseLeave={() => {
+            setHoveredPos((prev) => (prev === pos ? null : prev));
+            setTouchExpandedPos((prev) => (prev === pos ? null : prev));
+          }}
           onFocus={() => setFocusedPos(pos)}
           onBlur={(e) => {
             if (!e.relatedTarget || !e.currentTarget.contains(e.relatedTarget)) {
               setFocusedPos((prev) => (prev === pos ? null : prev));
+              setTouchExpandedPos((prev) => (prev === pos ? null : prev));
+            }
+          }}
+          onTouchStart={(e) => {
+            if (
+              !p.expand &&
+              ordered.length > 1 &&
+              touchExpandedPos !== pos &&
+              !(e.target instanceof Element && e.target.closest("button, a"))
+            ) {
+              setTouchExpandedPos(pos);
             }
           }}
         >

@@ -376,6 +376,11 @@
   overflow: visible;
 }
 
+.vt-toaster[data-vt-expanded="false"] .vt-toast-slot:not([data-vt-front="true"]) .vt-toast {
+  max-height: 84px;
+  overflow: hidden;
+}
+
 /* Directional Entrance & Exit Keyframes */
 .vt-toast[data-vt-position="top-left"] {
   --vt-enter-x: -24px;

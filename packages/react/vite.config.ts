@@ -15,7 +15,10 @@ function formatCss(css: string): string {
     .replace(/\band\s*\(/g, "and (")
     .replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3\b/gi, "#$1$2$3")
     .replace(/(^|[:\s,(])0+(\.\d+)/g, "$1$2")
-    .replace(/}/g, "}\n")
+    .replace(/\{/g, "{\n  ")
+    .replace(/;/g, ";\n  ")
+    .replace(/}/g, "\n}\n")
+    .replace(/\n +\n/g, "\n")
     .trim();
 }
 

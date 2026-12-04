@@ -209,6 +209,7 @@ export interface ToastRecord {
   readonly role: "status" | "alert";
   readonly dedupeKey?: string;
   readonly count: number;
+  readonly timerRevision: number;
   readonly onDismiss?: (toast: ToastRecord) => void;
   readonly onAutoClose?: (toast: ToastRecord) => void;
   readonly customRender?: CustomToastRenderer;

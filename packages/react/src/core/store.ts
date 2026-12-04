@@ -82,7 +82,9 @@ function resolveVariantDefaults(
   if (!defaults) return {};
   const base: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(defaults)) {
-    if (!VARIANT_KEYS.has(k)) base[k] = v;
+    if (!VARIANT_KEYS.has(k) && k !== "__proto__" && k !== "constructor" && k !== "prototype") {
+      base[k] = v;
+    }
   }
   const baseDefaults = base as VariantToastDefault;
   const specific = defaults[variant];
@@ -199,6 +201,7 @@ export class ToastStore {
       role: resolveRole(variant, options.role),
       dedupeKey,
       count: 1,
+      timerRevision: 0,
     };
 
     if (this.#countActiveVisible() < Math.max(1, this.#config.visibleToasts)) {
@@ -419,15 +422,16 @@ export class ToastStore {
 
     const finite = isFiniteDuration(nextDuration);
     const durationChanged = nextDuration !== current.duration;
+    const timerReset = durationChanged || patch.duration !== undefined || leftLoading;
 
     return {
       ...current,
       ...pickDefined(patch),
       variant: nextVariant,
       duration: nextDuration,
-      remainingTime: durationChanged ? nextDuration : current.remainingTime,
-      startedAt:
-        isVisible && durationChanged && finite && !current.paused ? now : current.startedAt,
+      remainingTime: timerReset ? nextDuration : current.remainingTime,
+      startedAt: isVisible && timerReset && finite && !current.paused ? now : current.startedAt,
+      timerRevision: timerReset ? current.timerRevision + 1 : current.timerRevision,
       updatedAt: now,
       showProgress:
         patch.showProgress ??
@@ -466,6 +470,7 @@ export class ToastStore {
         duration: nextDuration,
         remainingTime: nextDuration,
         startedAt: finite && !current.paused ? now : null,
+        timerRevision: finite ? current.timerRevision + 1 : current.timerRevision,
         updatedAt: now,
       });
       if (finite) this.#startTimer(id, nextDuration, !current.paused);

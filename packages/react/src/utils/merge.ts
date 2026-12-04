@@ -6,6 +6,31 @@ import type {
   VetraThemeTokens,
 } from "../types/index.js";
 
+const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+const ALLOWED_TOKENS = new Set([
+  "fontFamily",
+  "width",
+  "radius",
+  "blur",
+  "saturate",
+  "bg",
+  "bgSolid",
+  "border",
+  "text",
+  "textMuted",
+  "shadow",
+  "success",
+  "error",
+  "warning",
+  "info",
+  "loading",
+  "default",
+  "zIndex",
+]);
+
+const PX_KEYS = new Set(["width", "radius", "blur"]);
+
 export function cx(...values: Array<string | false | null | undefined>): string {
   return values.filter(Boolean).join(" ");
 }
@@ -17,7 +42,9 @@ export function isFiniteDuration(duration: number): boolean {
 export function pickDefined<T extends object>(obj: T): Partial<T> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(obj)) {
-    if (v !== undefined) out[k] = v;
+    if (v !== undefined && !UNSAFE_KEYS.has(k)) {
+      out[k] = v;
+    }
   }
   return out as Partial<T>;
 }
@@ -29,12 +56,14 @@ export function mergeClassNames(
   for (const map of maps) {
     if (!map) continue;
     if (!merged) {
-      merged = { ...map };
-      continue;
+      merged = {};
     }
     for (const key of Object.keys(map) as Array<keyof ToastClassNames>) {
+      if (UNSAFE_KEYS.has(key)) continue;
       const value = map[key];
-      if (value) merged[key] = cx(merged[key], value);
+      if (value) {
+        merged[key] = cx(merged[key], value);
+      }
     }
   }
   return merged;
@@ -46,13 +75,11 @@ export function resolveIconAnimationMode(
   return value === false || value === "none" ? "none" : value === "subtle" ? "subtle" : "default";
 }
 
-const PX_KEYS = new Set(["width", "radius", "blur"]);
-
 export function tokensToCssVars(tokens?: VetraThemeTokens): CSSProperties {
   if (!tokens) return {};
   const vars: Record<string, string | number> = {};
   for (const [key, val] of Object.entries(tokens)) {
-    if (val !== undefined) {
+    if (val !== undefined && ALLOWED_TOKENS.has(key)) {
       const cssKey =
         key === "zIndex" ? "z-index-root" : key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
       vars[`--vt-${cssKey}`] = PX_KEYS.has(key) && typeof val === "number" ? `${val}px` : val;

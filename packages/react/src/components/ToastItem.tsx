@@ -115,6 +115,17 @@ export const ToastItem = /* @__PURE__ */ memo(function ToastItem({
     if (e.key === "Escape" && toast.dismissible) {
       e.stopPropagation();
       dismiss();
+      return;
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const list = e.currentTarget.closest("[data-vt-list]");
+      if (!list) return;
+      const cards = Array.from(list.querySelectorAll<HTMLElement>("[data-vt-toast]"));
+      const currentIdx = cards.indexOf(e.currentTarget);
+      if (currentIdx === -1 || cards.length < 2) return;
+      const nextIdx = (currentIdx + (e.key === "ArrowDown" ? 1 : -1) + cards.length) % cards.length;
+      e.preventDefault();
+      cards[nextIdx]?.focus();
     }
   };
 
@@ -269,7 +280,7 @@ export const ToastItem = /* @__PURE__ */ memo(function ToastItem({
               data-vt-progress-position={toast.progressPosition ?? cfg.progressPosition}
             >
               <div
-                key={`${toast.id}-${toast.duration}-${toast.count}-${toast.variant}`}
+                key={`${toast.id}-${toast.timerRevision}-${toast.duration}-${toast.variant}`}
                 className={cx("vt-progress-bar", cls?.progressBar)}
                 data-vt-variant={toast.variant}
                 style={{
